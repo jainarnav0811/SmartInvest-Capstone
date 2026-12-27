@@ -280,6 +280,62 @@ const css=`
 .bt td:first-child,.bt th:first-child{text-align:left}
 .bt svg{width:100%;height:245px;touch-action:pan-y;cursor:crosshair}
 .bt .kicker{color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;font-size:11px;font-weight:700}
+.bt .chartSub{display:block;font-size:12px;color:#b8add0;margin:2px 0 0}
+.bt .kickerRow{display:inline-flex;align-items:center;gap:6px}
+.bt .iBtn{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;min-width:17px;padding:0;border-radius:999px;border:1px solid #c9a8ff4a;background:#a978ff16;color:#d6beff;font-size:10.5px;font-weight:700;font-style:italic;line-height:1;cursor:pointer;vertical-align:middle;transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .16s,border-color .16s,color .16s}
+.bt .iBtn:hover,.bt .iBtn:focus-visible{background:#9b65ff42;border-color:#d8baff;color:#fff;transform:scale(1.08)}
+.bt .iBtn:active{transform:scale(.94)}
+.bt .guideBtn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:650;border:1px solid #bb97ff55;background:#8c4df022;color:#e5d3ff;white-space:nowrap;transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .16s,border-color .16s}
+.bt .guideBtn:hover{background:#8c4df044;border-color:#d7b6ff;color:#fff}
+.bt .guideDot{width:6px;height:6px;border-radius:50%;background:#c9a6ff;animation:btPulse 2s infinite ease-in-out}
+@keyframes btPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.45}}
+@keyframes btPanelIn{from{opacity:.01;transform:translate3d(0,6px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes btPopIn{from{opacity:0;transform:translate3d(0,6px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.bt .tabPanel{animation:btPanelIn .2s cubic-bezier(.22,1,.36,1);will-change:transform,opacity;contain:layout style}
+.bt .segTrack{position:relative;display:inline-flex;align-items:center;isolation:isolate;background:#ffffff06;border:1px solid #ffffff12;border-radius:99px;padding:3px;gap:2px;contain:layout style}
+.bt .segTrack button{position:relative;z-index:1;background:transparent!important;border-color:transparent!important;color:var(--muted);border-radius:99px;transition:color .16s cubic-bezier(.22,1,.36,1)!important}
+.bt .segTrack button[aria-pressed=true]{color:#fff!important}
+.bt .segTrack .segThumb{position:absolute;top:3px;bottom:3px;left:0;right:0;border-radius:99px;background:linear-gradient(115deg,#7837f0,#bd48ec);pointer-events:none;z-index:0;will-change:clip-path,opacity;clip-path:inset(0 var(--tr,100%) 0 var(--tl,0px) round 99px);transition:clip-path .24s cubic-bezier(.22,1,.36,1)}
+.bt .chartFrames.segTrack .segThumb{top:2px;bottom:2px;background:#8645d5}
+.bt .plot nav.segTrack{padding:3px}
+.bt .ruleHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.bt .ruleHead b{font-size:13.5px;min-height:0!important}
+.bt .lvlBadge{font-size:10px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:99px;border:1px solid #ffffff1c;background:#ffffff0a;color:#d6c9ef;white-space:nowrap}
+.bt .lvlBadge.starter{border-color:#59e3bd4d;background:#59e3bd14;color:#7df0cf}
+.bt .ruleLines{display:grid;gap:5px;margin-top:8px;padding:9px 10px;border-radius:14px;background:#ffffff05;border:1px solid #ffffff10;font-size:12px;line-height:1.45;color:#d9d1ea}
+.bt .ruleLines .rlRow{display:flex;gap:7px;align-items:flex-start}
+.bt .ruleLines .tag{font-size:10px;font-weight:750;letter-spacing:.6px;padding:2px 6px;border-radius:6px;flex-shrink:0;margin-top:1px}
+.bt .ruleLines .tag.buy{background:#59e3bd20;color:#6ef0cb}
+.bt .ruleLines .tag.sell{background:#ff91ac20;color:#ffa3b9}
+.bt .stratSub{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:1px}
+.bt .metricHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bt .verdictSub{display:block;color:#c9bedf;font-size:12.5px;margin-top:2px}
+.btPopCard{box-sizing:border-box;position:fixed;top:0;left:0;z-index:99995;width:min(300px,calc(100vw - 24px));padding:13px 14px;border-radius:16px;border:1px solid #c9a6ff55;background:linear-gradient(155deg,#211638,#120c1f);box-shadow:0 16px 36px #000a;color:#f5f0ff;font-size:12.5px;line-height:1.5;font-family:inherit;animation:btPopIn .16s cubic-bezier(.22,1,.36,1);will-change:transform,opacity;contain:layout style paint}
+.btPopCard strong{display:block;font-size:13.5px;letter-spacing:0;margin:0;color:#fff}
+.btPopCard p{margin:6px 0 0;font-size:12px;line-height:1.55;color:#cfc5e3}
+.btPopCard .popEx{margin-top:8px;padding:7px 9px;border-radius:10px;background:#ffffff09;border:1px solid #ffffff12;font-size:11.5px;color:#e6ddfa}
+.btPopCard .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btPopCard .popClose{padding:2px 7px;border:0;background:transparent;color:#b0a8c4;font-size:16px;line-height:1;border-radius:8px;cursor:pointer}
+.btPopCard .popClose:hover{background:#ffffff14;color:#fff}
+[data-tour]{scroll-margin-top:108px}
+.btTourDim{box-sizing:border-box;position:fixed;inset:0;z-index:99990;background:#07040ebf;transform-origin:0 0;will-change:transform;pointer-events:auto}
+.btTourRingEdge{box-sizing:border-box;position:fixed;top:0;left:0;z-index:99991;pointer-events:none;border-radius:18px;border:2px solid #cfaaff;box-shadow:0 0 0 4px #9c66ff24;will-change:transform,opacity;backface-visibility:hidden;contain:layout style paint}
+.btTourCard{box-sizing:border-box;position:fixed;top:0;left:0;z-index:99992;width:min(336px,calc(100vw - 24px));padding:16px;border-radius:20px;border:1px solid #c9a6ff66;background:linear-gradient(150deg,#23173c,#120c1f);box-shadow:0 18px 42px #000b;color:#f6f2ff;font-family:inherit;transform:translate3d(0,0,0);will-change:transform,opacity;backface-visibility:hidden;contain:layout style paint}
+.btTourCard.btStepIn{animation:btStepIn .16s cubic-bezier(.22,1,.36,1)}
+@keyframes btStepIn{from{opacity:.4}to{opacity:1}}
+.btTourCard .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btTourCard .kicker{color:#c1a1ff;letter-spacing:1.4px;text-transform:uppercase;font-size:11px;font-weight:700}
+.btTourCard h4{margin:5px 0 6px;font-size:15px;font-weight:700;letter-spacing:-.2px;color:#fff}
+.btTourCard p{margin:0;font-size:12.5px;line-height:1.55;color:#d2c8e6}
+.btTourDots{display:flex;align-items:center;gap:5px}
+.btTourDots i{display:block;height:5px;width:6px;border-radius:99px;background:#ffffff2e;transition:width .24s cubic-bezier(.22,1,.36,1),background-color .24s}
+.btTourDots i.on{width:18px;background:#b987ff}
+.btTourNext{background:linear-gradient(115deg,#7837f0,#bd48ec);color:#fff;border:0;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:650;cursor:pointer}
+.btTourNext:hover{filter:brightness(1.08)}
+.btTourBack{padding:6px 12px;border-radius:99px;font-size:12px;background:#ffffff0a;border:1px solid #ffffff22;color:#f2edff;cursor:pointer}
+.btTourBack:hover{background:#ffffff18}
+.btTourSkip{border:0;background:transparent;color:#b0a8c4;font-size:11.5px;padding:3px 6px;cursor:pointer}
+.btTourSkip:hover{color:#fff}
 .bt .tune{display:grid;grid-template-columns:1fr 80px;align-items:center;gap:0 12px;margin:8px 0}
 .bt .tune input[type=number]{text-align:center;padding:5px;margin:0;background:#af81ff15;color:#e0caff}
 .bt input[type=range]{grid-column:1/-1;appearance:auto;accent-color:#b088ff;height:22px;padding:0;margin:2px 0;border:none;background:none}
@@ -326,7 +382,7 @@ const css=`
 @media(max-width:800px){.bt .surface{height:205px}.bt .metrics section{padding:12px}.bt .legend{gap:5px 10px}.bt .reading{min-height:68px}}
 
 .bt nav[aria-label=Strategy]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;isolation:isolate}
-.bt nav[aria-label=Strategy]::before{content:"";position:absolute;inset:0 auto auto 0;width:calc((100% - 12px)/3);height:calc((100% - 12px)/3);border-radius:99px;background:linear-gradient(115deg,#7837f0,#bd48ec);transform:translate3d(calc(var(--col)*(100% + 6px)),calc(var(--row)*(100% + 6px)),0);transition:transform 155ms cubic-bezier(.2,.8,.2,1);z-index:-1}
+.bt nav[aria-label=Strategy]::before{content:"";position:absolute;inset:0 auto auto 0;width:calc((100% - 12px)/3);height:calc((100% - 12px)/3);border-radius:99px;background:linear-gradient(115deg,#7837f0,#bd48ec);transform:translate3d(calc(var(--col)*(100% + 6px)),calc(var(--row)*(100% + 6px)),0);transition:transform 210ms cubic-bezier(.22,1,.36,1);will-change:transform;z-index:-1}
 .bt nav[aria-label=Strategy] button[aria-pressed=true]{background:transparent}
 .bt .ruleBox,.bt .metrics,.bt .plot,.bt .scroll{contain:layout paint}
 .bt .ruleBox{padding:4px;margin:-4px}
@@ -334,14 +390,14 @@ const css=`
 .bt .scroll{overflow-anchor:none}
 .bt .ruleBox .quick button,.bt .scroll button{transition:none}
 .bt .ruleBox>b{display:block;font-size:13px;min-height:39px}
-.bt .ruleBox>p:last-child{min-height:100px;margin:0}
+.bt .ruleBox>p:last-child{min-height:0;margin:0}
 .bt .parameters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;min-height:142px;align-content:center}
 .bt .parameters .tune{grid-column:1/-1;margin:4px 0}
 .bt .parameters .tune:nth-child(2):not(:last-child),.bt .parameters .tune:nth-child(3){grid-column:auto;grid-template-columns:1fr 56px;gap:0 4px}
 .bt .ruleBox .quick button{padding-inline:3px}
 .bt .axis{min-width:72px}
 .bt .legend span{white-space:nowrap}
-@media(prefers-reduced-motion:reduce){.bt button,.bt nav[aria-label=Strategy]::before{transition:none}.bt .ruleBox{animation:none}}
+@media(prefers-reduced-motion:reduce){.bt button,.bt nav[aria-label=Strategy]::before,.bt .segTrack .segThumb,.btTourDots i{transition:none!important}.bt .ruleBox,.bt .tabPanel,.btPopCard,.bt .guideDot,.btTourCard.btStepIn{animation:none!important}}
 .bt .priceChart{margin-top:12px}
 .bt .priceChart time{margin:0;font-size:12px;color:#d9cdee}
 .bt .priceChart button{padding:4px 10px}
@@ -406,6 +462,243 @@ function raster(data,field,width,height,ratio){
         ctx.fillStyle=events.get(p.date).startsWith("Entry")?colors[1]:"#ff91ac";ctx.fill();
       });
   return canvas;
+}
+const ruleMeta = {
+  SMA:["Starter","Rides upward trends","Fast line rises above slow line","Fast line drops back below"],
+  EMA:["Starter","Faster trend tracker","Recent price average leads slow","Recent average falls behind"],
+  RSI:["Starter","Buy the dip","Stock looks sharply oversold","Stock bounces back high"],
+  MACD:["Intermediate","Momentum shift","Short trend pulls ahead of signal","Momentum fades below signal"],
+  Bands:["Intermediate","Range bounce","Price dips below normal range","Price returns to the middle"],
+  VWAP:["Intermediate","Volume average","Close rises above volume-weighted avg","Close slips to or below it"],
+  ATR:["Advanced","Volatility breakout","Price breaks above EMA + buffer","Price drops back below EMA"],
+  Breakout:["Starter","New highs / lows","Closes above prior high window","Drops below prior low window"],
+  Candle:["Advanced","Reversal pattern","Green bar swallows prior red bar","Red bar swallows prior green bar"]
+};
+const helpText = {
+  strategy:["Strategy rules","A fixed buy/sell rule removes emotional guesswork. Tap any pill to switch — results update instantly.","Tip: Start with SMA (Trend), RSI (Buy the dip), or Breakout."],
+  period:["Test period","How much past market history is replayed. Always check more than one window (e.g. 1Y and All) before trusting a rule.","3M shows recent mood; All shows bull and bear cycles."],
+  capital:["Capital & risk","Your pretend starting budget and safety settings. No real money is used here.","Try ₹1,00,000 with an 8% safety net to limit single-trade losses to ~₹8,000."],
+  stop:["Stop-loss (safety net)","Auto-sells if the trade drops by this percentage from your buy price, limiting big losses.","Example: 8% stop on ₹1,00,000 invested ≈ ₹8,000 max planned loss."],
+  target:["Profit target","Auto-sells to lock in gains once a trade rises by this percentage. Set to 0 to let winners run.","Example: 16% target with an 8% stop gives a 2:1 reward-to-risk ratio."],
+  costs:["Costs & realism filters","Real trades aren't free. Brokerage/taxes and slippage slightly reduce returns so results stay honest.","Keeping defaults (0.12% fee, 0.05% slippage) avoids overly rosy tests."],
+  ret:["Net return","Total percentage profit or loss after simulated fees and slippage across the selected period.","+68.75% means ₹1,00,000 grew to ₹1,68,750."],
+  end:["Ending value","How much your simulated account is worth on the final day of the test.","Starting capital + net profit or loss."],
+  dd:["Max drawdown (biggest drop)","The deepest peak-to-bottom fall your account suffered. Smaller drops are easier to stay calm through.","If ₹1,50,000 dropped to ₹1,20,000 before recovering, drawdown is −20%."],
+  win:["Win rate","Percentage of closed trades that ended in profit. Even a 40% win rate can make money if winners are bigger than losers.","11 winners out of 25 trades = 44% win rate."],
+  chart:["Reading the price chart","Each candle shows that period's open, high, low, and close price. Green ▲ marks where the rule bought; red ▼ marks where it sold.","Hover or use ←/→ arrow keys to inspect any date. Use D / W / M to zoom timeframes."],
+  equity:["Portfolio value (Equity)","Tracks how much your simulated account was worth each day compared with simply buying and holding.","Flat horizontal lines mean the rule sold and is waiting safely in cash until the next buy signal."],
+  drawdown:["Decline from peak (Drawdown)","Shows how far your account has dropped from its highest value reached so far. 0% means you are at a new high; deeper dips mean bigger temporary losses.","Example: If ₹1,00,000 climbed to ₹1,02,859 and later fell to ₹82,469, your drawdown at that point is −19.8%."],
+  verdict:["Ahead / behind (pp)","\"pp\" means percentage points — the plain difference between two return percentages.","If your strategy made +20% and Buy & hold made +12%, you are ahead by 8 pp."],
+  cagr:["CAGR","Compound Annual Growth Rate — the smooth yearly return needed to reach the same ending value (shown after 1+ year).","A ₹1,00,000 account growing to ₹1,21,000 in 2 years = 10% CAGR."],
+  vol:["Annual volatility","How wildly the account swung day-to-day. Lower usually feels calmer.","Around 15–25% is common for a single large-cap stock."],
+  sharpe:["Sharpe ratio","How much return you earned for the bumpiness you endured. Higher is smoother.","Below 0.5 is bumpy · ~1.0 is solid · above 1.5 is very smooth."],
+  exposure:["Time invested","Percentage of trading days where your money was in the stock vs sitting safely in cash.","Lower exposure means less time exposed to market drops."],
+  real:["Inflation-adjusted value","What your ending money is worth in today's buying power after subtracting assumed annual inflation.","Helps you see real wealth growth, not just bigger numbers."]
+};
+const tourSteps = [
+  ["strategy","Pick a strategy rule","Choose from 9 built-in rules — start with SMA, RSI, or Breakout. Each card below explains BUY and SELL in plain English."],
+  ["risk","Set budget & safety net","Pick a pretend starting amount, test period, and stop-loss safety net. Every number updates live with zero real money at risk."],
+  ["metrics","Read your 4 key numbers","Track profit, ending value, biggest drop, and win rate at a glance. Tap any ⓘ icon anywhere on this page for a quick example."],
+  ["chart","Explore charts & compare all","Switch smoothly between Candles, Equity, and Drawdown — then compare every strategy against simple Buy & Hold below."]
+];
+function SegBar({label,value,options,onChange,className=""}){
+  const h=l.default.createElement,ref=l.useRef(null),[clip,setClip]=l.useState({l:3,r:3});
+  l.useLayoutEffect(()=>{
+    const el=ref.current;if(!el)return;
+    const measure=()=>{
+      const active=el.querySelector("button[aria-pressed=true]");
+      if(!active)return;
+      setClip({l:active.offsetLeft,r:Math.max(0,el.clientWidth-active.offsetLeft-active.offsetWidth)});
+    };
+    measure();
+    const ro=new ResizeObserver(measure);ro.observe(el);
+    return ()=>ro.disconnect();
+  },[value,options.length]);
+  return h("nav",{ref,className:"segTrack "+className,"aria-label":label},
+    h("span",{className:"segThumb","aria-hidden":"true",style:{"--tl":clip.l+"px","--tr":clip.r+"px"}}),
+    ...options.map(([k,text,title])=>h("button",{key:k,type:"button",title,"aria-pressed":value===k,onClick:()=>onChange(k)},text)));
+}
+function InfoBtn({id,open}){
+  const h=l.default.createElement;
+  return h("button",{type:"button",className:"iBtn","aria-label":"Explain "+helpText[id][0],onClick:e=>{e.stopPropagation();open(id,e.currentTarget)}},"i");
+}
+// Native document.body overlays avoid ancestor transform containing blocks (e.g. .si-fade)
+// and bypass ReactDOM.createPortal which isn't exported on react-dom/client.
+function InfoPopover({info,onClose}){
+  l.useEffect(()=>{
+    if(!info)return;
+    const [title,body,ex]=helpText[info.id];
+    const el=document.createElement("div");
+    el.className="btPopCard";
+    el.setAttribute("role","dialog");
+    el.setAttribute("aria-label",title);
+    const head=document.createElement("div");head.className="row";
+    const st=document.createElement("strong");st.textContent=title;
+    const xBtn=document.createElement("button");xBtn.type="button";xBtn.className="popClose";xBtn.setAttribute("aria-label","Close");xBtn.textContent="×";
+    xBtn.onclick=onClose;
+    head.append(st,xBtn);el.append(head);
+    const p=document.createElement("p");p.textContent=body;el.append(p);
+    if(ex){const exEl=document.createElement("div");exEl.className="popEx";exEl.textContent=ex;el.append(exEl)}
+    document.body.appendChild(el);
+    // Position with left/top so btPopIn's transform animation never overrides placement to (0,0).
+    const vw=document.documentElement.clientWidth||window.innerWidth,vh=window.innerHeight;
+    const r=info.rect,w=el.offsetWidth||296,ht=el.offsetHeight||140;
+    const x=Math.max(12,Math.min(vw-w-12,r.left+r.width/2-w/2));
+    const below=r.bottom+10;
+    const y=below+ht>vh-12?Math.max(96,r.top-ht-10):Math.max(96,below);
+    el.style.left=Math.round(x)+"px";
+    el.style.top=Math.round(y)+"px";
+    const down=e=>{if(!el.contains(e.target)&&!e.target.closest?.(".iBtn"))onClose()};
+    const key=e=>{if(e.key==="Escape")onClose()};
+    const scr=()=>onClose();
+    document.addEventListener("pointerdown",down);document.addEventListener("keydown",key);window.addEventListener("scroll",scr,{passive:true});
+    return ()=>{document.removeEventListener("pointerdown",down);document.removeEventListener("keydown",key);window.removeEventListener("scroll",scr);el.remove()};
+  },[info,onClose]);
+  return null;
+}
+function SpotlightTour({step,rootRef,onStep,onDone}){
+  const stateRef=l.useRef({onStep,onDone,step});
+  const domRef=l.useRef(null);
+  stateRef.current.onStep=onStep;stateRef.current.onDone=onDone;stateRef.current.step=step;
+  const active=step!=null;
+  // Pure compositor 120fps overlay: 4 flat GPU-scaled dim slabs (zero 9999px spread shadow,
+  // zero backdrop-filter) + single frame-rate-independent exponential spring loop.
+  l.useEffect(()=>{
+    if(!active)return;
+    const host=document.createElement("div");
+    const makeDim=()=>{
+      const d=document.createElement("div");d.className="btTourDim";
+      d.onclick=()=>stateRef.current.onDone();return d;
+    };
+    const dT=makeDim(),dB=makeDim(),dL=makeDim(),dR=makeDim();
+    const ring=document.createElement("div");ring.className="btTourRingEdge";
+    const card=document.createElement("div");card.className="btTourCard";
+    card.setAttribute("role","dialog");card.setAttribute("aria-label","Guided tour");
+    host.append(dT,dB,dL,dR,ring,card);
+    document.body.appendChild(host);
+
+    const cur={x:0,y:0,w:0,h:0,cx:0,cy:0,init:false};
+    const tgt={x:0,y:0,w:0,h:0,cx:0,cy:0};
+    let lastT=performance.now(),raf=0,targetEl=null,ringW=0,ringH=0,keepAliveUntil=0;
+
+    const readTarget=()=>{
+      if(!targetEl)return;
+      const vw=window.innerWidth,vh=window.innerHeight,navTop=96,pad=6;
+      const r=targetEl.getBoundingClientRect();
+      const bx=Math.max(8,r.left-pad);
+      const by=Math.max(navTop-6,r.top-pad);
+      const br=Math.min(vw-8,r.right+pad);
+      const bb=Math.min(vh-10,r.bottom+pad);
+      tgt.x=bx;tgt.y=by;tgt.w=Math.max(40,br-bx);tgt.h=Math.max(40,bb-by);
+
+      const cw=card.offsetWidth||336,ch=card.offsetHeight||170;
+      const sideRight=vw>920&&br+18+cw<vw-12;
+      if(sideRight){
+        tgt.cx=br+18;
+        tgt.cy=Math.max(navTop,Math.min(vh-ch-16,by+6));
+      }else{
+        tgt.cx=Math.max(12,Math.min(vw-cw-12,bx));
+        const below=bb+16,above=by-ch-16;
+        if(below+ch<=vh-12)tgt.cy=below;
+        else if(above>=navTop)tgt.cy=above;
+        else tgt.cy=Math.max(navTop,vh-ch-16);
+      }
+    };
+    const paint=()=>{
+      const vw=document.documentElement.clientWidth||window.innerWidth||1,vh=window.innerHeight||1;
+      const x0=Math.max(0,Math.min(vw,Math.round(cur.x)));
+      const y0=Math.max(0,Math.min(vh,Math.round(cur.y)));
+      const x1=Math.max(x0,Math.min(vw,Math.round(cur.x+cur.w)));
+      const y1=Math.max(y0,Math.min(vh,Math.round(cur.y+cur.h)));
+      const midH=y1-y0;
+      dT.style.transform="translate3d(0,0,0) scale3d(1,"+(y0/vh).toFixed(5)+",1)";
+      dB.style.transform="translate3d(0,"+y1+"px,0) scale3d(1,"+((vh-y1)/vh).toFixed(5)+",1)";
+      dL.style.transform="translate3d(0,"+y0+"px,0) scale3d("+(x0/vw).toFixed(5)+","+(midH/vh).toFixed(5)+",1)";
+      dR.style.transform="translate3d("+x1+"px,"+y0+"px,0) scale3d("+((vw-x1)/vw).toFixed(5)+","+(midH/vh).toFixed(5)+",1)";
+      const rw=x1-x0,rh=midH;
+      if(rw!==ringW){ring.style.width=rw+"px";ringW=rw}
+      if(rh!==ringH){ring.style.height=rh+"px";ringH=rh}
+      ring.style.transform="translate3d("+x0+"px,"+y0+"px,0)";
+      card.style.transform="translate3d("+Math.round(cur.cx)+"px,"+Math.round(cur.cy)+"px,0)";
+    };
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const stepLoop=now=>{
+      const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+      readTarget();
+      if(!cur.init||reduced){
+        Object.assign(cur,{x:tgt.x,y:tgt.y,w:tgt.w,h:tgt.h,cx:tgt.cx,cy:tgt.cy,init:true});
+      }else{
+        const k=1-Math.exp(-19*dt);
+        cur.x+=(tgt.x-cur.x)*k;cur.y+=(tgt.y-cur.y)*k;
+        cur.w+=(tgt.w-cur.w)*k;cur.h+=(tgt.h-cur.h)*k;
+        cur.cx+=(tgt.cx-cur.cx)*k;cur.cy+=(tgt.cy-cur.cy)*k;
+      }
+      paint();
+      const eps=0.35;
+      const moving=Math.abs(tgt.x-cur.x)>eps||Math.abs(tgt.y-cur.y)>eps||
+        Math.abs(tgt.w-cur.w)>eps||Math.abs(tgt.h-cur.h)>eps||
+        Math.abs(tgt.cx-cur.cx)>eps||Math.abs(tgt.cy-cur.cy)>eps;
+      raf=moving||now<keepAliveUntil?requestAnimationFrame(stepLoop):0;
+    };
+    const wake=(ms=550)=>{keepAliveUntil=Math.max(keepAliveUntil,performance.now()+ms);if(!raf){lastT=performance.now();raf=requestAnimationFrame(stepLoop)}};
+    const setTarget=el=>{targetEl=el;wake(600)};
+    domRef.current={card,setTarget,wake};
+
+    const onMove=()=>wake(240);
+    const onKey=e=>{
+      const s=stateRef.current.step;
+      if(e.key==="Escape")stateRef.current.onDone();
+      else if(e.key==="ArrowRight")stateRef.current.onStep(s<tourSteps.length-1?s+1:null);
+      else if(e.key==="ArrowLeft"&&s>0)stateRef.current.onStep(s-1);
+    };
+    window.addEventListener("resize",onMove,{passive:true});
+    window.addEventListener("scroll",onMove,{passive:true});
+    document.addEventListener("keydown",onKey);
+    return ()=>{
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize",onMove);
+      window.removeEventListener("scroll",onMove);
+      document.removeEventListener("keydown",onKey);
+      host.remove();
+      domRef.current=null;
+    };
+  },[active]);
+  l.useEffect(()=>{
+    if(step==null||!rootRef.current||!domRef.current)return;
+    const {card,setTarget}=domRef.current;
+    const key=tourSteps[step][0];
+    const target=rootRef.current.querySelector('[data-tour="'+key+'"]');
+    if(!target)return;
+    const [,title,body]=tourSteps[step],last=step===tourSteps.length-1;
+    card.classList.remove("btStepIn");
+    card.innerHTML="";
+    const topRow=document.createElement("div");topRow.className="row";
+    const kick=document.createElement("span");kick.className="kicker";kick.textContent="Step "+(step+1)+" of "+tourSteps.length;
+    const skip=document.createElement("button");skip.type="button";skip.className="btTourSkip";skip.textContent="Skip";
+    skip.onclick=()=>stateRef.current.onDone();
+    topRow.append(kick,skip);
+    const h4=document.createElement("h4");h4.textContent=title;
+    const p=document.createElement("p");p.textContent=body;
+    const foot=document.createElement("div");foot.className="row";foot.style.marginTop="14px";
+    const dots=document.createElement("div");dots.className="btTourDots";
+    tourSteps.forEach((_,i)=>{const dot=document.createElement("i");if(i===step)dot.className="on";dots.appendChild(dot)});
+    const btns=document.createElement("div");btns.className="row";btns.style.gap="6px";
+    if(step>0){
+      const back=document.createElement("button");back.type="button";back.className="btTourBack";back.textContent="Back";
+      back.onclick=()=>stateRef.current.onStep(step-1);btns.appendChild(back);
+    }
+    const next=document.createElement("button");next.type="button";next.className="btTourNext";next.textContent=last?"Got it!":"Next →";
+    next.onclick=()=>last?stateRef.current.onDone():stateRef.current.onStep(step+1);
+    btns.appendChild(next);
+    foot.append(dots,btns);
+    card.append(topRow,h4,p,foot);
+    void card.offsetWidth;
+    card.classList.add("btStepIn");
+
+    target.scrollIntoView({behavior:"smooth",block:key==="chart"||key==="metrics"?"center":"nearest"});
+    setTarget(target);
+  },[step,rootRef]);
+  return null;
 }
 function PriceChart({bars,run,cfg,edit}){
   const h=l.default.createElement,root=l.useRef(null),frame=cfg.frame;
@@ -502,9 +795,9 @@ function PriceChart({bars,run,cfg,edit}){
   return h("div",{ref:root,className:"priceChart"},
     h("div",{className:"row"},h("time"),h("div",{className:"row"},
       h("button",{"aria-label":"Zoom out",disabled:count===candles.length,onClick:()=>zoom(count*2)},"−"),
-      h("div",{className:"chartFrames",role:"group","aria-label":"Chart timeframe"},
-        ...Object.keys(units).map(f=>h("button",{key:f,type:"button",title:f,"aria-pressed":frame===f,
-          onClick:()=>edit(prev=>prev.frame===f?prev:{...prev,frame:f})},units[f]))),
+      h(SegBar,{label:"Chart timeframe",className:"chartFrames",value:frame,
+        options:Object.keys(units).map(f=>[f,units[f],f]),
+        onChange:f=>edit(prev=>prev.frame===f?prev:{...prev,frame:f})}),
       h("button",{"aria-label":"Zoom in",disabled:count<=8,onClick:()=>zoom(Math.ceil(count/2))},"+"))),
     h("div",{className:"row quotes"},...["O","H","L","C","Vol"].map(t=>h("span",{key:t},t," ",h("output")))),
     h("div",{className:"priceBody"},h("div",{className:"scale"},...[0,1,2,3,4].map(i=>h("span",{key:i}))),
@@ -517,11 +810,23 @@ function PriceChart({bars,run,cfg,edit}){
 
 function Chart(props){
   const h=l.default.createElement,[mode,setMode]=l.useState("Candles");
-  const {cfg,bars,run}=props;
-  return h("section",{className:"plot"},
-    h("div",{className:"row"},h("h3",null,mode==="Candles"?"Price · "+units[cfg.frame]:mode==="Equity"?"Portfolio value":"Decline from peak"),
-      h("nav",null,["Candles","Equity","Drawdown"].map(m=>h("button",{key:m,"aria-pressed":mode===m,onClick:()=>setMode(m)},m)))),
-    mode==="Candles"?h(PriceChart,{key:cfg.frame+cfg.from+cfg.to,cfg,bars,run,edit:props.edit}):h(ReturnChart,{...props,mode}));
+  const {cfg,bars,run,openInfo}=props;
+  const infoId=mode==="Candles"?"chart":mode==="Equity"?"equity":"drawdown";
+  const sub=mode==="Candles"?"Stock price with ▲ buy and ▼ sell signals":
+    mode==="Equity"?"Your account value over time — flat lines mean waiting safely in cash":
+    "How far your account dipped below its highest value so far (0% = new high)";
+  return h("section",{className:"plot","data-tour":"chart"},
+    h("div",{className:"row"},
+      h("div",null,
+        h("div",{className:"kickerRow"},h("h3",null,mode==="Candles"?"Price · "+units[cfg.frame]:mode==="Equity"?"Portfolio value":"Decline from peak (Drawdown)"),openInfo&&h(InfoBtn,{id:infoId,open:openInfo})),
+        h("span",{className:"chartSub"},sub)),
+      h(SegBar,{label:"Chart view",value:mode,options:[
+        ["Candles","Candles","Price chart with buy and sell arrows"],
+        ["Equity","Equity","Total account value over time"],
+        ["Drawdown","Drawdown","Biggest drops from your highest account value"]
+      ],onChange:setMode})),
+    h("div",{key:mode,className:"tabPanel"},
+      mode==="Candles"?h(PriceChart,{key:cfg.frame+cfg.from+cfg.to,cfg,bars,run,edit:props.edit}):h(ReturnChart,{...props,mode})));
 }
 function ReturnChart({run,hold,pinned,results,mode,cfg}){
   const h=l.default.createElement;
@@ -662,8 +967,21 @@ function TradePages({run,table}){
     h("div",{key:current},table(headers,ledger(run,current*count,(current+1)*count))));
 }
 function Workspace({sym,bars}){
-  const h=l.default.createElement,last=bars.at(-1).date;
+  const h=l.default.createElement,last=bars.at(-1).date,rootRef=l.useRef(null);
   const [key,choose]=l.useState("SMA"),[tab,setTab]=l.useState("Compare");
+  const [info,setInfo]=l.useState(null);
+  const [tour,setTour]=l.useState(()=>{
+    try{return localStorage.getItem("si_bt_tour_v1")?null:0}catch{return null}
+  });
+  const openInfo=l.useCallback((id,el)=>{
+    const rect=el.getBoundingClientRect();
+    setInfo(prev=>prev?.id===id?null:{id,rect});
+  },[]);
+  const closeInfo=l.useCallback(()=>setInfo(null),[]);
+  const finishTour=l.useCallback(()=>{
+    setTour(null);
+    try{localStorage.setItem("si_bt_tour_v1","1")}catch{}
+  },[]);
   const base={...initial,params:defaults,from:bars.at(-Math.min(252,bars.length)).date,to:last};
   const [draft,edit]=l.useState(base);
   const [pin,setPin]=l.useState(null);
@@ -675,7 +993,7 @@ function Workspace({sym,bars}){
   const rulePanel=l.useRef(null);
   l.useLayoutEffect(()=>{
     if(!rulePanel.current||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const animation=rulePanel.current.animate([{opacity:.72,transform:"translateY(3px)"},{opacity:1,transform:"none"}],{duration:135,easing:"ease-out"});
+    const animation=rulePanel.current.animate([{opacity:.68,transform:"translate3d(0,4px,0)"},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:190,easing:"cubic-bezier(.22,1,.36,1)"});
     return ()=>animation.cancel();
   },[key]);
   if(!snapshot)return h("div",{className:"bt"},h("style",null,css),h("section",{role:"status"},"Loading "+sym+" strategies…"));
@@ -686,7 +1004,7 @@ function Workspace({sym,bars}){
     choose(k);
   };
   const setPeriods=p=>patch({params:{...draft.params,[key]:p}});
-  const run=results[key],hold=results.Hold,edge=run.ret-hold.ret,rule=rules[key];
+  const run=results[key],hold=results.Hold,edge=run.ret-hold.ret,rule=rules[key],meta=ruleMeta[key];
   const sameWindow=pin&&pin.run.curve[0].date===run.curve[0].date&&pin.run.curve.at(-1).date===run.curve.at(-1).date;
   const overlay=sameWindow&&pin.cfg.capital===cfg.capital;
   const diff=v=>(v>0?"+":"")+(v*100).toFixed(2)+" pp";
@@ -703,36 +1021,46 @@ function Workspace({sym,bars}){
     return h(MemoTuner,{owner:i==null?null:key,key:name,id:"bt-"+name,title,value,min,max,step,quick,commit});
   };
   const date=(name,title)=>h("label",null,title,h("input",{type:"date",value:draft[name],required:true,min:bars[0].date,max:last,onChange:e=>patch({[name]:e.target.value})}));
-  const metric=(title,value,sub,cls)=>h("section",null,h("small",null,title),h("strong",{className:cls},value),h("small",null,sub));
+  const metric=(title,value,sub,cls,helpId)=>h("section",null,h("div",{className:"metricHead"},h("small",null,title),helpId&&h(InfoBtn,{id:helpId,open:openInfo})),h("strong",{className:cls},value),h("small",null,sub));
   const table=(cols,rows)=>h("div",{className:"scroll"},h("table",null,h("thead",null,h("tr",null,cols.map(c=>h("th",{key:c},c)))),h("tbody",null,rows.map((r,i)=>h("tr",{key:i,className:tab==="Compare"&&Object.keys(results)[i]===key?"selected":""},r.map((v,j)=>h("td",{key:j},v)))))));
   const note=(title,text)=>h("details",{key:title},h("summary",null,title),h("p",null,text));
   const factor=(v)=>v>=0?"green":"red";
   const stock=Y[sym],date0=run.curve[0].date;
-  return h("div",{className:"bt"},h("style",null,css),
+  const edgeMoney=run.cash-hold.cash;
+  return h("div",{className:"bt",ref:rootRef},h("style",null,css),
     h("aside",null,
       h("div",{className:"watch"},row(h("div",null,h("small",null,warning?"Last valid return":dirty?"Updating…":"● Live result"),h("b",{className:factor(run.ret)},pct(run.ret))),
-        h("button",{type:"button",disabled:dirty||!run.ready,onClick:()=>{setPin({run,cfg});trackFeature("backtest_run")}},pin?"Replace pin":"Pin result")),
+        h("div",{className:"row",style:{gap:6}},
+          h("button",{type:"button",className:"guideBtn",onClick:()=>setTour(0)},h("i",{className:"guideDot"}),"Guide"),
+          h("button",{type:"button",disabled:dirty||!run.ready,onClick:()=>{setPin({run,cfg});trackFeature("backtest_run")}},pin?"Replace pin":"Pin result"))),
         warning&&h("p",{role:"alert",className:"red"},warning),
         pin&&h("small",{className:"gold"},sameWindow?diff(run.ret-pin.run.ret)+" vs pinned "+pin.run.key:"Different dates · comparison paused")),
-      row(h("span",{className:"kicker"},"Strategy"),button("Reset",()=>{choose("SMA");edit(base);setTab("Compare")})),
-      h("nav",{"aria-label":"Strategy",style:{"--col":Object.keys(rules).indexOf(key)%3,"--row":Math.floor(Object.keys(rules).indexOf(key)/3)}},Object.keys(rules).map(k=>button(k,()=>select(k),key===k))),
-      h("div",{className:"ruleBox",ref:rulePanel},h("b",{className:"accent"},rule[0]),
-      h("p",null,"Drag or type to edit."),
-      h("div",{className:"quick"},[examples[key][0],defaults[key],examples[key][1]].map((p,j)=>button(p.join(" / "),()=>setPeriods(p),p.join()===draft.params[key].join(),j))),
-      h("div",{className:"parameters"},...rule.slice(2).map(([name],i)=>input("param-"+i,key==="Breakout"?name+" ("+units[draft.frame]+")":name,i))),
-      h("p",null,rule[1])),
-      h("span",{className:"kicker"},"Test period"),
-      h("div",{className:"quick"},...[63,126,252,bars.length].map((n,i)=>button(["3M","6M","1Y","All"][i],()=>patch({from:bars.at(-Math.min(n,bars.length)).date,to:last}),draft.from===bars.at(-Math.min(n,bars.length)).date&&draft.to===last))),
-      h("details",null,h("summary",null,"Custom dates"),date("from","From"),date("to","Through")),
-      h("details",{open:true},h("summary",null,"Capital & risk"),
-        input("capital","Capital ₹"),
-        h("div",{className:"quick"},[25000,100000,500000].map(v=>button(money(v),()=>patch({capital:v}),draft.capital===v))),
-        input("size","Position %"),input("stop","Stop-loss %"),input("target","Target %"),
-        h("small",null,"Set either exit to 0 to disable it."),
-        h("p",{className:"accent"},cfg.stop?"Planned first trade risk ≈ "+money(cfg.capital*cfg.size*cfg.stop/100)+(cfg.target?" · Reward / risk "+(cfg.target/cfg.stop).toFixed(2)+"×":""):"Stop-loss off")),
-      h("details",null,h("summary",null,"Costs & filters"),fields(input("fee","Fee %"),input("slip","Slippage %")),
-        input("volume","Min. previous "+units[draft.frame]+" volume (shares)"),input("inflation","Annual inflation %"),h("p",null,"Fees and slippage apply to each side. These are editable assumptions.")),
-      h("button",{type:"button",className:"primary",onClick:e=>e.currentTarget.closest(".bt").querySelector("main").scrollIntoView({block:"start"})},"View results ↓")),
+      h("div",{"data-tour":"strategy"},
+        row(h("span",{className:"kickerRow"},h("span",{className:"kicker"},"Strategy"),h(InfoBtn,{id:"strategy",open:openInfo})),button("Reset",()=>{choose("SMA");edit(base);setTab("Compare")})),
+        h("nav",{"aria-label":"Strategy",style:{"--col":Object.keys(rules).indexOf(key)%3,"--row":Math.floor(Object.keys(rules).indexOf(key)/3)}},Object.keys(rules).map(k=>button(k,()=>select(k),key===k))),
+        h("div",{className:"ruleBox",ref:rulePanel},
+          h("div",{className:"ruleHead"},h("b",{className:"accent"},rule[0]),h("span",{className:"lvlBadge"+(meta[0]==="Starter"?" starter":"")},meta[0])),
+          h("div",{className:"ruleLines"},
+            h("div",{className:"rlRow"},h("span",{className:"tag buy"},"BUY"),h("span",null,meta[2])),
+            h("div",{className:"rlRow"},h("span",{className:"tag sell"},"SELL"),h("span",null,meta[3]))),
+          h("p",{style:{marginTop:8,marginBottom:2}},"Quick presets or drag to tune:"),
+          h("div",{className:"quick"},[examples[key][0],defaults[key],examples[key][1]].map((p,j)=>button(p.join(" / "),()=>setPeriods(p),p.join()===draft.params[key].join(),j))),
+          h("div",{className:"parameters"},...rule.slice(2).map(([name],i)=>input("param-"+i,key==="Breakout"?name+" ("+units[draft.frame]+")":name,i))))),
+      h("div",{"data-tour":"risk",style:{marginTop:10}},
+        h("span",{className:"kickerRow"},h("span",{className:"kicker"},"Test period"),h(InfoBtn,{id:"period",open:openInfo})),
+        h("div",{className:"quick"},...[63,126,252,bars.length].map((n,i)=>button(["3M","6M","1Y","All"][i],()=>patch({from:bars.at(-Math.min(n,bars.length)).date,to:last}),draft.from===bars.at(-Math.min(n,bars.length)).date&&draft.to===last))),
+        h("details",null,h("summary",null,"Custom dates"),date("from","From"),date("to","Through")),
+        h("details",{open:true},h("summary",null,h("span",{className:"kickerRow"},"Capital & risk",h(InfoBtn,{id:"capital",open:openInfo}))),
+          input("capital","Capital ₹"),
+          h("div",{className:"quick"},[25000,100000,500000].map(v=>button(money(v),()=>patch({capital:v}),draft.capital===v))),
+          input("size","Position %"),
+          h("div",{className:"kickerRow",style:{marginTop:6}},h("small",null,"Safety net & goal"),h(InfoBtn,{id:"stop",open:openInfo}),h(InfoBtn,{id:"target",open:openInfo})),
+          input("stop","Stop-loss %"),input("target","Target %"),
+          h("small",null,"Set either exit to 0 to disable it."),
+          h("p",{className:"accent"},cfg.stop?"Planned first trade risk ≈ "+money(cfg.capital*(cfg.size/100)*(cfg.stop/100))+(cfg.target?" · Reward / risk "+(cfg.target/cfg.stop).toFixed(2)+"×":""):"Stop-loss off")),
+        h("details",null,h("summary",null,h("span",{className:"kickerRow"},"Costs & filters",h(InfoBtn,{id:"costs",open:openInfo}))),fields(input("fee","Fee %"),input("slip","Slippage %")),
+          input("volume","Min. previous "+units[draft.frame]+" volume (shares)"),input("inflation","Annual inflation %"),h("p",null,"Fees and slippage apply to each side. These are editable assumptions."))),
+      h("button",{type:"button",className:"primary",onClick:e=>e.currentTarget.closest(".bt").querySelector("main").scrollIntoView({block:"start",behavior:"smooth"})},"View results ↓")),
     h("main",{style:{scrollMarginTop:100}},
       row(h("h3",null,key," ",cfg.params[key].join(" / ")," · ",sym," · ",units[cfg.frame]),h("small",null,date0," — ",run.curve.at(-1).date)),
       warning&&h("small",{className:"red"},"Showing last valid settings. ",warning),
@@ -743,38 +1071,43 @@ function Workspace({sym,bars}){
         sameWindow?h("p",null,"Change in return ",diff(run.ret-pin.run.ret)," · Change in drawdown depth ",diff(pin.run.dd-run.dd),!overlay?" · Match capital to overlay the chart.":""):h("p",null,"Match dates to compare these runs.")),
       run.jump&&h("p",{className:"red"},"Price moved over 30% on ",run.jump.date,". Check corporate actions and price adjustments before interpreting this period."),
       !run.ready&&h("b",{className:"red"},"Insufficient warm-up history. Shorten the periods or advance replay."),
-      h("div",{className:"metrics"},
-        metric("Net return",pct(run.ret),money(run.cash-cfg.capital)+" P&L",factor(run.ret)),
-        metric("Ending value",money(run.cash),"From "+money(cfg.capital)),
-        metric("Max drawdown",pct(run.dd),"Hold "+pct(hold.dd),"red"),
-        metric("Win rate",pct(run.win),run.trades.length+" closed trades")),
-      h(Plot,{bars,cfg,run,hold,results,edit,pinned:overlay?pin.run:null}),
+      h("div",{className:"metrics","data-tour":"metrics"},
+        metric("Net return",pct(run.ret),money(run.cash-cfg.capital)+" P&L",factor(run.ret),"ret"),
+        metric("Ending value",money(run.cash),"From "+money(cfg.capital),"","end"),
+        metric("Max drawdown",pct(run.dd),"Hold "+pct(hold.dd),"red","dd"),
+        metric("Win rate",pct(run.win),run.trades.length+" closed trades","","win")),
+      h(Plot,{bars,cfg,run,hold,results,edit,openInfo,pinned:overlay?pin.run:null}),
       cfg.frame!=="Daily"&&h("small",null,"Signals use "+(cfg.frame==="Weekly"?"Monday to Sunday weeks":"calendar months")+". Orders execute at the next period’s first traded open. Stops, targets and portfolio values stay daily. Edge candles show only dates inside the test and may be partial."),
       h("section",null,
-        h("h3",null,!run.trades.length?"No completed trades":(edge>=0?"Ahead of":"Behind")+" buy & hold by "+Math.abs(edge*100).toFixed(2)+" pp"),
+        h("div",{className:"kickerRow"},h("h3",null,!run.trades.length?"No completed trades":(edge>=0?"Ahead of":"Behind")+" buy & hold by "+Math.abs(edge*100).toFixed(2)+" pp"),h(InfoBtn,{id:"verdict",open:openInfo})),
+        run.trades.length>0&&h("span",{className:"verdictSub"},"With ",money(cfg.capital),", that's ",money(Math.abs(edgeMoney)),edgeMoney>=0?" more":" less"," than simply buying and holding ",sym,"."),
         h("p",null,run.trades.length?"Invested on "+pct(run.exposure)+" of sessions. Estimated fees and slippage total "+money(run.costs)+". ":"No fills in this window. Check the rule, capital and volume filter. ",
           run.blocked?run.blocked+" entries blocked by capital or volume. ":"",hold.trades.length?"Hold returned "+pct(hold.ret)+".":"Hold could not afford one share."),
-        h("nav",null,...["Compare","Trades","Risk & return","Learn"].map(k=>button(k,()=>setTab(k),tab===k))),
-        tab==="Compare"&&h("div",null,h("p",null,"Select a rule to inspect it. All strategies use the same risk settings. Hold invests all available cash without stops."),
-          table(["Strategy","Periods / levels","Return","Worst fall","Trades","Win rate"],Object.values(results).map(r=>[
-            r===hold?"Buy & hold":button(r.key,()=>select(r.key),r.key===key),cfg.params[r.key]?.join(" / ")||"—",
-            r.ready?h("b",{className:factor(r.ret)},pct(r.ret)):"Warming up",pct(r.dd),r.trades.length,pct(r.win)]))),
-        tab==="Trades"&&(run.trades.length?h("div",null,row(h("p",null,"Entries use the previous completed candle. Prices include slippage. Net P&L includes fees."),button("Export CSV",()=>download(run,sym,units[cfg.frame]))),h(TradePages,{key,run,table})):h("p",null,"No trades to display.")),
-        tab==="Risk & return"&&h("div",null,table(["Metric",key,"Buy & hold"],[
-          ["Absolute return","ret",pct],["CAGR","cagr",pct],["Annual volatility","vol",pct],["Sharpe ratio","sharpe",v=>v==null?"—":v.toFixed(2)],["Maximum drawdown","dd",pct],["Time invested","exposure",pct],["Trading costs","costs",money],["Inflation-adjusted value","real",money]
-        ].map(([name,k,fmt])=>[name,fmt(run[k]),fmt(hold[k])])),
-        h("p",null,"CAGR appears after one year. With only opening and closing cash flows, annualized XIRR and CAGR coincide under the same day count. Volatility and Sharpe use daily equity returns, 252 sessions and a zero risk-free rate. The return gap is not risk-adjusted alpha.")),
-        tab==="Learn"&&h("div",null,
-          note("01 · Goals, inflation & compounding","Set a starting amount and horizon. Compare ending wealth with inflation-adjusted wealth in Risk & return. Gains are reinvested according to position size. Try halving it to see how much capital was at risk."),
-          note("02 · Stocks & markets",sym+" represents equity in "+stock.name+" ("+stock.sector+"). These are secondary-market trades on NSE history. The benchmark owns this one company. Compare companies across sectors before drawing market-wide conclusions."),
-          note("03 · Instruments & passive investing","Buy & hold makes a single purchase and sells at the end. A monthly SIP would add cash on multiple dates. This test excludes SIP contributions, bonds, funds and derivatives. A single stock can move very differently from a diversified ETF."),
-          note("04 · Orders & liquidity","Compare the same strategy at two slippage settings. Daily opens stand in for market orders. A gap can bypass a stop. Prior volume filters thin periods but cannot establish available depth or guarantee a fill."),
-          note("05 · Company fundamentals","Use Research to compare P/E, ROE, leverage and cash flow against peers. Check the filing date before connecting a price move to earnings. Today’s ratios would leak future information into earlier signals, so they are excluded."),
-          note("06 · Technical analysis","Compare SMA and EMA after a reversal. Use the chart readings and Trades to check the previous day’s signal. Try a wider breakout window or higher volume floor to investigate false breakouts. ATR measures range, not direction."),
-          note("07 · Corporate actions & events","Investigate sharp jumps around ex-dates, earnings, splits, bonuses and demergers. The simulation inherits source price adjustments. It does not separately credit dividends, rights or other distributions. An unadjusted jump can distort signals and stops."),
-          note("08 · Position sizing & risk", "At your settings, a full position stopped at the planned price would lose about "+(cfg.stop?money(cfg.capital*cfg.size*cfg.stop/100):"an undefined amount (stop disabled)")+" before rounding, gaps and costs. "+(cfg.stop&&cfg.target?"Target / stop is "+(cfg.target/cfg.stop).toFixed(2)+" to 1. ":"")+"Check the drawdown chart for cumulative losses."),
-          note("09 · Portfolio evaluation","Compare return with drawdown and exposure. Cash reduces exposure but holding a single company leaves concentration risk. A diversified portfolio requires multiple holdings, correlations and rebalancing. Test the rule on a later, untouched period to check for overfitting.")),
-        note("Execution assumptions & data limits","Signals use completed "+units[cfg.frame]+" candles, including earlier history for warm-up. Once ready, the first eligible state can enter at the next traded open. Zero-volume rows are skipped. Fixed stops and targets use entry fill, including on entry day. Opening exits take priority, then stops win ambiguous candles. Remaining shares sell at the final close. Whole shares only, no interest, taxes beyond the fee input, leverage or partial fills. Presets approximate months using 21 sessions. Historical simulations cannot predict future returns."))));
+        h(SegBar,{label:"Result view",value:tab,options:["Compare","Trades","Risk & return","Learn"].map(k=>[k,k]),onChange:setTab}),
+        h("div",{key:tab,className:"tabPanel"},
+          tab==="Compare"&&h("div",null,h("p",null,"Tap any strategy to inspect it. Every rule uses the same risk settings; Buy & hold puts all cash in with no stops."),
+            table(["Strategy","Periods / levels","Return","Worst fall","Trades","Win rate"],Object.values(results).map(r=>[
+              r===hold?h("div",null,"Buy & hold",h("span",{className:"stratSub"},"Buy day 1 & do nothing")):h("div",null,button(r.key,()=>select(r.key),r.key===key),h("span",{className:"stratSub"},ruleMeta[r.key][1])),
+              cfg.params[r.key]?.join(" / ")||"—",
+              r.ready?h("b",{className:factor(r.ret)},pct(r.ret)):"Warming up",pct(r.dd),r.trades.length,pct(r.win)]))),
+          tab==="Trades"&&(run.trades.length?h("div",null,row(h("p",null,"Entries use the previous completed candle. Prices include slippage. Net P&L includes fees."),button("Export CSV",()=>download(run,sym,units[cfg.frame]))),h(TradePages,{key,run,table})):h("p",null,"No trades to display.")),
+          tab==="Risk & return"&&h("div",null,table(["Metric",key,"Buy & hold"],[
+            ["Absolute return","ret",pct,"ret"],["CAGR","cagr",pct,"cagr"],["Annual volatility","vol",pct,"vol"],["Sharpe ratio","sharpe",v=>v==null?"—":v.toFixed(2),"sharpe"],["Maximum drawdown","dd",pct,"dd"],["Time invested","exposure",pct,"exposure"],["Trading costs","costs",money,"costs"],["Inflation-adjusted value","real",money,"real"]
+          ].map(([name,k,fmt,hid])=>[h("span",{className:"kickerRow"},name,h(InfoBtn,{id:hid,open:openInfo})),fmt(run[k]),fmt(hold[k])])),
+          h("p",null,"CAGR appears after one year. With only opening and closing cash flows, annualized XIRR and CAGR coincide under the same day count. Volatility and Sharpe use daily equity returns, 252 sessions and a zero risk-free rate. The return gap is not risk-adjusted alpha.")),
+          tab==="Learn"&&h("div",null,
+            note("01 · Goals, inflation & compounding","Set a starting amount and horizon. Compare ending wealth with inflation-adjusted wealth in Risk & return. Gains are reinvested according to position size. Try halving it to see how much capital was at risk."),
+            note("02 · Stocks & markets",sym+" represents equity in "+stock.name+" ("+stock.sector+"). These are secondary-market trades on NSE history. The benchmark owns this one company. Compare companies across sectors before drawing market-wide conclusions."),
+            note("03 · Instruments & passive investing","Buy & hold makes a single purchase and sells at the end. A monthly SIP would add cash on multiple dates. This test excludes SIP contributions, bonds, funds and derivatives. A single stock can move very differently from a diversified ETF."),
+            note("04 · Orders & liquidity","Compare the same strategy at two slippage settings. Daily opens stand in for market orders. A gap can bypass a stop. Prior volume filters thin periods but cannot establish available depth or guarantee a fill."),
+            note("05 · Company fundamentals","Use Research to compare P/E, ROE, leverage and cash flow against peers. Check the filing date before connecting a price move to earnings. Today’s ratios would leak future information into earlier signals, so they are excluded."),
+            note("06 · Technical analysis","Compare SMA and EMA after a reversal. Use the chart readings and Trades to check the previous day’s signal. Try a wider breakout window or higher volume floor to investigate false breakouts. ATR measures range, not direction."),
+            note("07 · Corporate actions & events","Investigate sharp jumps around ex-dates, earnings, splits, bonuses and demergers. The simulation inherits source price adjustments. It does not separately credit dividends, rights or other distributions. An unadjusted jump can distort signals and stops."),
+            note("08 · Position sizing & risk", "At your settings, a full position stopped at the planned price would lose about "+(cfg.stop?money(cfg.capital*(cfg.size/100)*(cfg.stop/100)):"an undefined amount (stop disabled)")+" before rounding, gaps and costs. "+(cfg.stop&&cfg.target?"Target / stop is "+(cfg.target/cfg.stop).toFixed(2)+" to 1. ":"")+"Check the drawdown chart for cumulative losses."),
+            note("09 · Portfolio evaluation","Compare return with drawdown and exposure. Cash reduces exposure but holding a single company leaves concentration risk. A diversified portfolio requires multiple holdings, correlations and rebalancing. Test the rule on a later, untouched period to check for overfitting."))),
+        note("Execution assumptions & data limits","Signals use completed "+units[cfg.frame]+" candles, including earlier history for warm-up. Once ready, the first eligible state can enter at the next traded open. Zero-volume rows are skipped. Fixed stops and targets use entry fill, including on entry day. Opening exits take priority, then stops win ambiguous candles. Remaining shares sell at the final close. Whole shares only, no interest, taxes beyond the fee input, leverage or partial fills. Presets approximate months using 21 sessions. Historical simulations cannot predict future returns."))),
+    h(InfoPopover,{info,onClose:closeInfo}),
+    h(SpotlightTour,{step:tour,rootRef,onStep:setTour,onDone:finishTour}));
 }
 return {Lab,signals,simulate,defaults,initial,validate,createEngine,aggregate,alignSignals};
 }
