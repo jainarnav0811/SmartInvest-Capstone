@@ -1,7 +1,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
 const {simulate,signals,initial,defaults}=new Function(fs.readFileSync("app/backtest.js","utf8")+"\nreturn BacktestLab")();
 const bars=[10,12,14,16,12,10,11].map((c,i)=>({date:"2026-01-0"+(i+1),o:c,h:c+1,l:c-1,c,v:100}));
-const cfg={...initial,capital:1400,fee:0,slip:0,stop:0,target:0};
+const cfg={...initial,capital:1400,fee:0,sellFee:0,slip:0,stop:0,target:0};
 const run=(rows=bars,extra={})=>simulate(rows,0,"SMA",[1,2],{...cfg,...extra});
 test("next open, whole shares and realized P&L",()=>{
  const r=run();
@@ -21,6 +21,8 @@ test("gap and ambiguous stops",()=>{
  assert.equal(run(rows,{stop:10,target:10}).trades[0].reason,"Stop");
 });
 test("fees and slippage reconcile, hold uses start open and end close",()=>{
+ assert.equal(initial.fee,0.12);
+ assert.equal(initial.sellFee,3.12);
  const r=simulate(bars,2,"Hold",[],initial);
  const t=r.trades[0];
  assert.equal(t.reason,"Period end");
