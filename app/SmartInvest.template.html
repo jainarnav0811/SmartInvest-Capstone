@@ -525,7 +525,11 @@ body:has(.si-phone-tabs) footer{padding-bottom:146px}
 .wi-float small{display:block;font-size:10px;color:#c8b7df;letter-spacing:.12em}
 .wi-float b{display:block;font-size:23px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .wi-float em{display:block;color:#b3a9c4;font-size:11px;font-style:normal}
-.wi-cash{top:10%;right:0}.wi-stock{bottom:8%;left:0}
+.wi-cash{top:10%;right:0}.wi-stock{bottom:8%;left:0;min-width:min(292px,92%);cursor:pointer;contain:layout style}
+.wi-stock-in{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;animation:wiStockIn .36s cubic-bezier(.22,1,.36,1);will-change:transform,opacity}
+.wi-stock-meta{min-width:128px}
+@keyframes wiStockIn{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){.wi-stock-in{animation:none!important}}
 .wi-dialog{margin:auto;width:min(940px,94vw);max-height:93dvh;color:#f9f7fe;border:1px solid #ffffff25;overflow:auto;background:#100b19;border-radius:32px;box-shadow:0 32px 120px #000b;overscroll-behavior:contain}
 .wi-dialog::backdrop{background:#050309ca;backdrop-filter:blur(12px)}
 .wi-stage{display:grid;grid-template-columns:37% 1fr;min-height:610px}
@@ -4429,8 +4433,23 @@ const levels=[
 const defaultPrefs={level:0,goal:0,mode:"beginner"};
 function IntroHero({start,how}){
  const h=l.default.createElement;
- const bars=_.RELIANCE.slice(-30).map(b=>b.c),lo=Math.min(...bars),hi=Math.max(...bars);
+ const symbols=l.useMemo(()=>{
+  const all=Object.keys(_).filter(k=>_[k]?.length>=30&&_[k].at(-1)?.c>0);
+  const featured=["RELIANCE","TCS","HDFCBANK","INFY","ICICIBANK","ITC","SBIN","BHARTIARTL","LT","AXISBANK","HINDUNILVR","KOTAKBANK","BAJFINANCE","SUNPHARMA","MARUTI","TITAN","ASIANPAINT","NTPC"];
+  const picked=featured.filter(k=>all.includes(k));
+  return picked.length?picked.concat(all.filter(k=>!picked.includes(k))):all;
+ },[]);
+ const [pos,setPos]=l.useState(0);
+ l.useEffect(()=>{
+  if(symbols.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const id=setInterval(()=>{if(!document.hidden)setPos(i=>(i+1)%symbols.length)},3200);
+  return()=>clearInterval(id);
+ },[symbols.length]);
+ const sym=symbols[pos]||"RELIANCE";
+ const bars=_[sym].slice(-30).map(b=>b.c),lo=Math.min(...bars),hi=Math.max(...bars);
+ const up=bars.at(-1)>=bars[0],stroke=up?"#59e3bd":"#e0b2ff";
  const line=bars.map((c,i)=>(i?"L":"M")+(i*138/29).toFixed(1)+" "+(38-34*(c-lo)/(hi-lo||1)).toFixed(1)).join(" ");
+ const next=()=>symbols.length>1&&setPos(i=>(i+1)%symbols.length);
  return h(Jt,{className:"wi-hero"},
   h("div",{className:"wi-copy"},
    h("div",{className:"wi-tag"},h("i"),"For first-time investors"),
@@ -4440,8 +4459,10 @@ function IntroHero({start,how}){
    h("div",{className:"wi-trust"},["No sign-up required","No demat account needed"].map(x=>h("span",{key:x},h(Xe,{size:15}),x)))),
   h("div",{className:"wi-art"},h(Au,{className:"wi-orb"}),
    h("div",{className:"wi-float wi-cash"},h("i",null,h(aa,{size:19})),h("div",null,h("small",null,"Practice balance"),h("b",null,U(pt,0)))),
-   h("div",{className:"wi-float wi-stock"},h("div",null,h("small",null,"RELIANCE · NSE"),h("b",null,U(bars.at(-1))),h("em",null,"Close · ",ht(de.at(-1)))),
-    h("svg",{viewBox:"0 0 140 44",width:112,height:40,"aria-label":"Last 30 closing prices",role:"img"},h("path",{d:line,fill:"none",stroke:"#e0b2ff",strokeWidth:2.2,strokeLinejoin:"round"}),h("circle",{cx:138,cy:38-34*(bars.at(-1)-lo)/(hi-lo||1),r:2,fill:"#fff"})))));
+   h("div",{className:"wi-float wi-stock",role:"button",tabIndex:0,title:"Click to see the next stock",onClick:next,onKeyDown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();next()}}},
+    h("div",{key:sym,className:"wi-stock-in"},
+     h("div",{className:"wi-stock-meta"},h("small",null,sym," · NSE"),h("b",null,U(bars.at(-1))),h("em",null,"Close · ",ht(de.at(-1)))),
+     h("svg",{viewBox:"0 0 140 44",width:112,height:40,"aria-label":sym+" last 30 closing prices",role:"img"},h("path",{d:line,fill:"none",stroke,strokeWidth:2.2,strokeLinejoin:"round"}),h("circle",{cx:138,cy:38-34*(bars.at(-1)-lo)/(hi-lo||1),r:2.2,fill:"#fff"}))))));
 }
 
 function SetupGuide({prefs,finish,cancel}){
