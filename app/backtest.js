@@ -14,7 +14,7 @@ const rules = {
   Candle:["Engulfing candles","Buy when a green body covers the previous red body. Exit on the reverse pattern. Minimum body size is measured against the open.",["Min body %",0]]
 };
 const defaults = Object.fromEntries(Object.entries(rules).map(([k,v])=>[k,v.slice(2).map(x=>x[1])]));
-const initial={frame:"Daily",capital:100000,size:100,stop:8,target:16,fee:0.12,slip:0.05,volume:0,inflation:5};
+const initial={frame:"Daily",capital:100000,size:100,stop:8,target:16,fee:0.12,sellFee:3.12,slip:0.05,volume:0,inflation:5};
 const examples={
   SMA:[[5,20],[20,50]],EMA:[[5,13],[20,50]],RSI:[[7,25,75],[21,40,60]],
   MACD:[[6,13,5],[19,39,9]],Bands:[[10,1.5],[30,2.5]],VWAP:[[5],[50]],
@@ -23,7 +23,7 @@ const examples={
 // min, max, step, optional quick slider ceiling
 const limits={
   capital:[1,1e10,1],size:[1,100,1,100],stop:[0,99,.1,25],target:[0,1000,.1,50],
-  fee:[0,10,.001],slip:[0,10,.001],volume:[0,1e12,1],inflation:[0,50,.1]
+  fee:[0,10,.001],sellFee:[0,10,.001],slip:[0,10,.001],volume:[0,1e12,1],inflation:[0,50,.1]
 };
 function bounds(k,i){
   if(k==="Candle")return [0,100,.1,5];
@@ -45,6 +45,7 @@ function validate(d,bars){
     if(k==="RSI"&&p[1]>=p[2])return "RSI buy must be below sell.";
   }
   for(const [k,range] of Object.entries(limits)){
+    if(k==="sellFee"&&d[k]==null)continue;
     const message=check(k,d[k],range);
     if(message)return message;
   }
@@ -145,21 +146,21 @@ function alignSignals(bars,groups,key,params){
 }
 function simulate(bars,start,key,params,cfg,series){
   const hold=key==="Hold",sig=series??(hold?[]:alignSignals(bars,cfg.frame&&cfg.frame!=="Daily"?aggregate(bars,cfg.frame):null,key,params));
-  const {capital,size,stop,target,volume}=cfg,fee=cfg.fee/100,slip=cfg.slip/100;
+  const {capital,size,stop,target,volume}=cfg,buyFee=cfg.fee/100,sellFee=(cfg.sellFee??cfg.fee)/100,slip=cfg.slip/100;
   let cash=capital,pos,peak=cash,costs=0,days=0,blocked=0,ready=hold;
   const trades=[],curve=[];
   for(let i=start;i<bars.length;i++){
     const bar=bars[i],prior=bars[i-1],signal=sig[i-1];
     if(signal)ready=true;
     function sell(price,reason){
-      const fill=price*(1-slip),net=pos.qty*fill*(1-fee);
+      const fill=price*(1-slip),net=pos.qty*fill*(1-sellFee);
       costs+=pos.qty*price-net;cash+=net;
       trades.push({...pos,end:bar.date,exit:fill,reason,pnl:net-pos.cost});
       pos=null;
     }
     if(pos&&signal?.sell)sell(bar.o,"Rule exit");
     else if(!pos && (hold?i===start:signal?.buy)){
-      const entry=bar.o*(1+slip),unit=entry*(1+fee),qty=Math.floor(cash*(hold?1:size/100)/unit);
+      const entry=bar.o*(1+slip),unit=entry*(1+buyFee),qty=Math.floor(cash*(hold?1:size/100)/unit);
       if(!qty||(!hold&&(signal.volume??prior.v)<volume))blocked++;
       else{
         const cost=qty*unit;
@@ -200,7 +201,7 @@ function createEngine(bars){
     const start=sample.findIndex(b=>b.date>=cfg.from),changed={};
     for(const k of [...Object.keys(rules),"Hold"]){
       const signature=JSON.stringify([params[k],k==="Hold"?
-        [cfg.capital,cfg.fee,cfg.slip,cfg.from,cfg.to,cfg.inflation]:settings]);
+        [cfg.capital,cfg.fee,cfg.sellFee,cfg.slip,cfg.from,cfg.to,cfg.inflation]:settings]);
       const prev=cache.get(k);
       if(prev?.signature===signature)continue;
       const signalKey=JSON.stringify([cfg.frame,grouped?cfg.to:null,params[k]]);
@@ -480,7 +481,7 @@ const helpText = {
   capital:["Capital & risk","Your pretend starting budget and safety settings. No real money is used here.","Try ₹1,00,000 with an 8% safety net to limit single-trade losses to ~₹8,000."],
   stop:["Stop-loss (safety net)","Auto-sells if the trade drops by this percentage from your buy price, limiting big losses.","Example: 8% stop on ₹1,00,000 invested ≈ ₹8,000 max planned loss."],
   target:["Profit target","Auto-sells to lock in gains once a trade rises by this percentage. Set to 0 to let winners run.","Example: 16% target with an 8% stop gives a 2:1 reward-to-risk ratio."],
-  costs:["Costs & realism filters","Real trades aren't free. Brokerage/taxes and slippage slightly reduce returns so results stay honest.","Keeping defaults (0.12% fee, 0.05% slippage) avoids overly rosy tests."],
+  costs:["Costs & realism filters","Matches your Trade desk and Research defaults: 0.12% buy fee and 3.12% sell fee, plus editable slippage.","Slippage accounts for paying slightly more or getting slightly less than the closing price."],
   ret:["Net return","Total percentage profit or loss after simulated fees and slippage across the selected period.","+68.75% means ₹1,00,000 grew to ₹1,68,750."],
   end:["Ending value","How much your simulated account is worth on the final day of the test.","Starting capital + net profit or loss."],
   dd:["Max drawdown (biggest drop)","The deepest peak-to-bottom fall your account suffered. Smaller drops are easier to stay calm through.","If ₹1,50,000 dropped to ₹1,20,000 before recovering, drawdown is −20%."],
@@ -556,11 +557,11 @@ function InfoPopover({info,onClose}){
   },[info,onClose]);
   return null;
 }
-function SpotlightTour({step,rootRef,onStep,onDone}){
+function SpotlightTour({step,ready,rootRef,onStep,onDone}){
   const stateRef=l.useRef({onStep,onDone,step});
   const domRef=l.useRef(null);
   stateRef.current.onStep=onStep;stateRef.current.onDone=onDone;stateRef.current.step=step;
-  const active=step!=null;
+  const active=step!=null&&ready!==false;
   // Pure compositor 120fps overlay: 4 flat GPU-scaled dim slabs (zero 9999px spread shadow,
   // zero backdrop-filter) + single frame-rate-independent exponential spring loop.
   l.useEffect(()=>{
@@ -697,7 +698,7 @@ function SpotlightTour({step,rootRef,onStep,onDone}){
 
     target.scrollIntoView({behavior:"smooth",block:key==="chart"||key==="metrics"?"center":"nearest"});
     setTarget(target);
-  },[step,rootRef]);
+  },[step,ready,rootRef]);
   return null;
 }
 function PriceChart({bars,run,cfg,edit}){
@@ -966,12 +967,22 @@ function TradePages({run,table}){
       h("button",{disabled:current===last,onClick:()=>setPage(current+1)},"Next")),
     h("div",{key:current},table(headers,ledger(run,current*count,(current+1)*count))));
 }
+function btTourStore(){
+  try{
+    const raw=localStorage.getItem("si_session");
+    const user=raw?JSON.parse(raw):null;
+    const isDemo=!user||user==="demo";
+    return {store:isDemo?sessionStorage:localStorage,key:"si_bt_tour_v2_"+(isDemo?"demo":String(user))};
+  }catch{return null}
+}
 function Workspace({sym,bars}){
   const h=l.default.createElement,last=bars.at(-1).date,rootRef=l.useRef(null);
   const [key,choose]=l.useState("SMA"),[tab,setTab]=l.useState("Compare");
   const [info,setInfo]=l.useState(null);
   const [tour,setTour]=l.useState(()=>{
-    try{return localStorage.getItem("si_bt_tour_v1")?null:0}catch{return null}
+    const s=btTourStore();
+    if(!s)return 0;
+    try{return s.store.getItem(s.key)?null:0}catch{return 0}
   });
   const openInfo=l.useCallback((id,el)=>{
     const rect=el.getBoundingClientRect();
@@ -980,7 +991,8 @@ function Workspace({sym,bars}){
   const closeInfo=l.useCallback(()=>setInfo(null),[]);
   const finishTour=l.useCallback(()=>{
     setTour(null);
-    try{localStorage.setItem("si_bt_tour_v1","1")}catch{}
+    const s=btTourStore();
+    if(s)try{s.store.setItem(s.key,"1")}catch{}
   },[]);
   const base={...initial,params:defaults,from:bars.at(-Math.min(252,bars.length)).date,to:last};
   const [draft,edit]=l.useState(base);
@@ -1058,8 +1070,8 @@ function Workspace({sym,bars}){
           input("stop","Stop-loss %"),input("target","Target %"),
           h("small",null,"Set either exit to 0 to disable it."),
           h("p",{className:"accent"},cfg.stop?"Planned first trade risk ≈ "+money(cfg.capital*(cfg.size/100)*(cfg.stop/100))+(cfg.target?" · Reward / risk "+(cfg.target/cfg.stop).toFixed(2)+"×":""):"Stop-loss off")),
-        h("details",null,h("summary",null,h("span",{className:"kickerRow"},"Costs & filters",h(InfoBtn,{id:"costs",open:openInfo}))),fields(input("fee","Fee %"),input("slip","Slippage %")),
-          input("volume","Min. previous "+units[draft.frame]+" volume (shares)"),input("inflation","Annual inflation %"),h("p",null,"Fees and slippage apply to each side. These are editable assumptions."))),
+        h("details",null,h("summary",null,h("span",{className:"kickerRow"},"Costs & filters",h(InfoBtn,{id:"costs",open:openInfo}))),fields(input("fee","Buy fee %"),input("sellFee","Sell fee %")),input("slip","Slippage %"),
+          input("volume","Min. previous "+units[draft.frame]+" volume (shares)"),input("inflation","Annual inflation %"),h("p",null,"Matches Trade desk & Research: 0.12% buy fee, 3.12% sell fee. Editable assumptions."))),
       h("button",{type:"button",className:"primary",onClick:e=>e.currentTarget.closest(".bt").querySelector("main").scrollIntoView({block:"start",behavior:"smooth"})},"View results ↓")),
     h("main",{style:{scrollMarginTop:100}},
       row(h("h3",null,key," ",cfg.params[key].join(" / ")," · ",sym," · ",units[cfg.frame]),h("small",null,date0," — ",run.curve.at(-1).date)),
@@ -1100,14 +1112,14 @@ function Workspace({sym,bars}){
             note("02 · Stocks & markets",sym+" represents equity in "+stock.name+" ("+stock.sector+"). These are secondary-market trades on NSE history. The benchmark owns this one company. Compare companies across sectors before drawing market-wide conclusions."),
             note("03 · Instruments & passive investing","Buy & hold makes a single purchase and sells at the end. A monthly SIP would add cash on multiple dates. This test excludes SIP contributions, bonds, funds and derivatives. A single stock can move very differently from a diversified ETF."),
             note("04 · Orders & liquidity","Compare the same strategy at two slippage settings. Daily opens stand in for market orders. A gap can bypass a stop. Prior volume filters thin periods but cannot establish available depth or guarantee a fill."),
-            note("05 · Company fundamentals","Use Research to compare P/E, ROE, leverage and cash flow against peers. Check the filing date before connecting a price move to earnings. Today’s ratios would leak future information into earlier signals, so they are excluded."),
+            note("05 · Company fundamentals","Use Market → Research to compare P/E, ROE, leverage and cash flow against peers. Check the filing date before connecting a price move to earnings. Today’s ratios would leak future information into earlier signals, so they are excluded."),
             note("06 · Technical analysis","Compare SMA and EMA after a reversal. Use the chart readings and Trades to check the previous day’s signal. Try a wider breakout window or higher volume floor to investigate false breakouts. ATR measures range, not direction."),
             note("07 · Corporate actions & events","Investigate sharp jumps around ex-dates, earnings, splits, bonuses and demergers. The simulation inherits source price adjustments. It does not separately credit dividends, rights or other distributions. An unadjusted jump can distort signals and stops."),
             note("08 · Position sizing & risk", "At your settings, a full position stopped at the planned price would lose about "+(cfg.stop?money(cfg.capital*(cfg.size/100)*(cfg.stop/100)):"an undefined amount (stop disabled)")+" before rounding, gaps and costs. "+(cfg.stop&&cfg.target?"Target / stop is "+(cfg.target/cfg.stop).toFixed(2)+" to 1. ":"")+"Check the drawdown chart for cumulative losses."),
             note("09 · Portfolio evaluation","Compare return with drawdown and exposure. Cash reduces exposure but holding a single company leaves concentration risk. A diversified portfolio requires multiple holdings, correlations and rebalancing. Test the rule on a later, untouched period to check for overfitting."))),
         note("Execution assumptions & data limits","Signals use completed "+units[cfg.frame]+" candles, including earlier history for warm-up. Once ready, the first eligible state can enter at the next traded open. Zero-volume rows are skipped. Fixed stops and targets use entry fill, including on entry day. Opening exits take priority, then stops win ambiguous candles. Remaining shares sell at the final close. Whole shares only, no interest, taxes beyond the fee input, leverage or partial fills. Presets approximate months using 21 sessions. Historical simulations cannot predict future returns."))),
     h(InfoPopover,{info,onClose:closeInfo}),
-    h(SpotlightTour,{step:tour,rootRef,onStep:setTour,onDone:finishTour}));
+    h(SpotlightTour,{step:tour,ready:true,rootRef,onStep:setTour,onDone:finishTour}));
 }
 return {Lab,signals,simulate,defaults,initial,validate,createEngine,aggregate,alignSignals};
 }

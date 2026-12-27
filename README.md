@@ -13,7 +13,7 @@ An educational Indian stock-market learning, research, and paper-trading lab bui
 
 - **120fps Research Tab (All NSE Stocks):** Full listing-date interactive Canvas2D chart (`1M` → `ALL`, Line/Candles, `SMA 20` / `SMA 50` / `EMA 200`), Parqet company logos, 1-line *At a glance* takeaway, 52W & All-Time range bars, volatility/drawdown/liquidity profile, real-history *What if you invested?* (One-time & Monthly SIP), *Year-by-year returns*, and a customizable **Key ratios** ledger (`+ Add ratio` with search, presets, `?` explanations, and `localStorage` persistence).
 - **Live Market Hub:** Watchlists, 3,247-stock interactive closing heatmap, RBI/Oquilia market headlines, and SEBI scam red-flag checklist.
-- **Historical Replay & Paper Trading:** Step through NSE history day-by-day with virtual rupees, simulated market-depth execution desk, Forecast Lab, and SMA crossover backtester.
+- **Historical Replay & Paper Trading:** Step through NSE history day-by-day with virtual rupees, simulated market-depth execution desk, Forecast Lab, and a 9-strategy backtester (`SMA`, `EMA`, `RSI`, `MACD`, `Bands`, `VWAP`, `ATR`, `Breakout`, `Candle`) with D/W/M timeframes, stops, fees, and a guided tour.
 - **Automated Data Hygiene & Backups:** Daily verified NSE bhavcopy publishing starting at 4:30 PM IST (with 7:00 PM IST deadline alerts), reversible export-time filtering of corrupted Yahoo phantom holiday bars (`scripts/bar_hygiene.py`), full coverage & split-jump audits (`scripts/audit_nse_history.py`), rolling `nse-cache-latest` release backups, and resumable trailing fundamentals (`scripts/sync_fundamentals.py`).
 
 ## Data Flow
