@@ -924,10 +924,16 @@ function ledger(r,start=0,end=r.trades.length){
   return r.trades.slice(start,end).map(t=>[t.signal,t.detail,t.date,t.entry.toFixed(2),t.qty,t.end,t.exit.toFixed(2),t.reason,t.pnl.toFixed(2)]);
 }
 const headers=["Signal","Reading","Bought","Entry ₹","Shares","Sold","Exit ₹","Reason","Net ₹"];
+function csvCell(v){
+  const s=String(v??"");
+  const safe=/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s)?"'"+s:s;
+  return '"'+safe.replace(/"/g,'""')+'"';
+}
 function download(r,sym,frame){
-  const csv=[headers,...ledger(r)].map(row=>row.map(v=>'"'+v+'"').join(",")).join("\r\n");
+  const csv=[headers,...ledger(r)].map(row=>row.map(csvCell).join(",")).join("\r\n");
   const el=document.createElement("a");el.href=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv"}));
-  el.download=sym+"-"+r.key+"-"+frame+"-"+r.curve.at(-1).date+".csv";el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000);
+  const clean=s=>String(s||"").replace(/[^a-zA-Z0-9_-]/g,"_");
+  el.download=clean(sym)+"-"+clean(r.key)+"-"+clean(frame)+"-"+clean(r.curve.at(-1).date)+".csv";el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000);
 }
 function Lab({sym,idx}){
   const h=l.default.createElement;
