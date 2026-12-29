@@ -1014,7 +1014,7 @@ function Workspace({sym,bars}){
     const animation=rulePanel.current.animate([{opacity:.68,transform:"translate3d(0,4px,0)"},{opacity:1,transform:"translate3d(0,0,0)"}],{duration:190,easing:"cubic-bezier(.22,1,.36,1)"});
     return ()=>animation.cancel();
   },[key]);
-  if(!snapshot)return h("div",{className:"bt"},h("style",null,css),h("section",{role:"status"},"Loading "+sym+" strategies…"));
+  if(!snapshot)return h("div",{className:"bt"},h("style",null,css),h("section",{role:"status",className:"motion-skeleton"},"Loading "+sym+" strategies…"));
   const {cfg,results}=snapshot,dirty=cfg!==draft;
   const select=k=>{
     // Discard only an incomplete rule when leaving its editor.
@@ -1050,7 +1050,7 @@ function Workspace({sym,bars}){
       h("div",{className:"watch"},row(h("div",null,h("small",null,warning?"Last valid return":dirty?"Updating…":"● Live result"),h("b",{className:factor(run.ret)},pct(run.ret))),
         h("div",{className:"row",style:{gap:6}},
           h("button",{type:"button",className:"guideBtn",onClick:()=>setTour(0)},h("i",{className:"guideDot"}),"Guide"),
-          h("button",{type:"button",disabled:dirty||!run.ready,onClick:()=>{setPin({run,cfg});trackFeature("backtest_run")}},pin?"Replace pin":"Pin result"))),
+          h("button",{type:"button",disabled:dirty||!run.ready,"aria-busy":dirty,onClick:()=>{setPin({run,cfg});trackFeature("backtest_run")}},pin?"Replace pin":"Pin result"))),
         warning&&h("p",{role:"alert",className:"red"},warning),
         pin&&h("small",{className:"gold"},sameWindow?diff(run.ret-pin.run.ret)+" vs pinned "+pin.run.key:"Different dates · comparison paused")),
       h("div",{"data-tour":"strategy"},

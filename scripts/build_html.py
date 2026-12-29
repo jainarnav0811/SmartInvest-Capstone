@@ -96,6 +96,18 @@ if raw_auth := os.environ.get("SMARTINVEST_GOOGLE_AUTH", "").strip():
         sys.exit("SMARTINVEST_GOOGLE_AUTH must contain the Firebase web app settings.")
     meta["googleAuth"] = firebase
 data_script = "window.SI_PRICES=" + dump(P) + ";window.SI_UNIVERSE=" + dump(U) + ";window.SI_META=" + dump(meta) + ";"
+motion_css = Path("app/motion.css").read_text(encoding="utf-8")
+motion_js = Path("app/motion.js").read_text(encoding="utf-8")
+
+
+def with_motion(html):
+    """Keep the local file and both sandboxed frames self-contained."""
+    head, closing, tail = html.rpartition("</script>")
+    if not closing:
+        raise ValueError("Missing application script")
+    return f'{head}{closing}\n<style id="si-motion">{motion_css}</style>\n<script>{motion_js}</script>{tail}'
+
+
 output = Path("SmartInvest.html")
 if args.all_nse:
     from export_nse_site import export_history
@@ -106,13 +118,13 @@ if args.all_nse:
     order_desk = Path("app/order-ticket.html")
     published_order_desk = output.parent / "previews" / "order-ticket.html"
     published_order_desk.parent.mkdir(parents=True, exist_ok=True)
-    published_order_desk.write_bytes(order_desk.read_bytes())
+    published_order_desk.write_text(with_motion(order_desk.read_text(encoding="utf-8")), encoding="utf-8")
     heatmap = Path("app/heatmap.html").read_text(encoding="utf-8")
     snapshot = json.loads((output.parent / "heatmap.json").read_text(encoding="ascii"))
     (output.parent / "heatmap.html").write_text(
-        heatmap.replace('{"date":"","previous":"","stocks":[]}', dump(snapshot), 1), encoding="utf-8"
+        with_motion(heatmap.replace('{"date":"","previous":"","stocks":[]}', dump(snapshot), 1)), encoding="utf-8"
     )
 t = t.replace("/* INSERT_BACKTEST_LAB */", Path("app/backtest.js").read_text(encoding="utf-8-sig"), 1)
 t = t.replace("window.SI_PRICES=null;", data_script, 1)
-output.write_text(t, encoding="utf-8")
+output.write_text(with_motion(t), encoding="utf-8")
 print(f"built: {len(order)} stocks x {len(dates)} sessions, {dates[0]} -> {dates[-1]}, {len(t)/1e6:.1f} MB")
