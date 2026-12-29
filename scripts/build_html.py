@@ -2,6 +2,7 @@
 """Bake data/*.json into SmartInvest.template.html -> SmartInvest.html"""
 import argparse, json, sys, math, colorsys, os, bisect, datetime as dt
 from pathlib import Path
+from hashlib import sha256
 from nse_final import load_snapshot, reconcile_bar_history
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -109,6 +110,7 @@ def with_motion(html):
 
 
 output = Path("SmartInvest.html")
+heatmap_version = "local"
 if args.all_nse:
     from export_nse_site import export_history
 
@@ -121,9 +123,12 @@ if args.all_nse:
     published_order_desk.write_text(with_motion(order_desk.read_text(encoding="utf-8")), encoding="utf-8")
     heatmap = Path("app/heatmap.html").read_text(encoding="utf-8")
     snapshot = json.loads((output.parent / "heatmap.json").read_text(encoding="ascii"))
-    (output.parent / "heatmap.html").write_text(
-        with_motion(heatmap.replace('{"date":"","previous":"","stocks":[]}', dump(snapshot), 1)), encoding="utf-8"
-    )
+    # Same trading session, different UI or revised close: invalidate only the changed frame.
+    frame = with_motion(heatmap.replace('{"date":"","previous":"","stocks":[]}', dump(snapshot), 1))
+    frame_bytes = frame.encode("utf-8")
+    (output.parent / "heatmap.html").write_bytes(frame_bytes)
+    heatmap_version = sha256(frame_bytes).hexdigest()[:16]
+t = t.replace("__HEATMAP_VERSION__", heatmap_version, 1)
 t = t.replace("/* INSERT_BACKTEST_LAB */", Path("app/backtest.js").read_text(encoding="utf-8-sig"), 1)
 t = t.replace("window.SI_PRICES=null;", data_script, 1)
 output.write_text(with_motion(t), encoding="utf-8")
