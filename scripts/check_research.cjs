@@ -16,6 +16,12 @@ for (const file of [template, ...process.argv.slice(2).filter(x=>x!=="--nse-chec
   }
   console.log("Parsed",file);
 }
+if (process.argv.includes("site/index.html") && process.argv.includes("site/heatmap.html")) {
+  const version = require("node:crypto").createHash("sha256")
+    .update(fs.readFileSync("site/heatmap.html")).digest("hex").slice(0, 16);
+  assert(read("site/index.html").includes(`./heatmap.html?v=${version}&session=`),
+    "Market must reference the current heatmap build and preserve the replay session");
+}
 const html = read(template);
 const code = html.slice(html.indexOf("function companyFacts("), html.indexOf("function initialMarketTicker("));
 const answer = vm.runInNewContext(code + "\nprofileAnswer", {Ec:/should I buy/i});
