@@ -1,6 +1,6 @@
 # SmartInvest
 
-An educational Indian stock-market learning, research, and paper-trading lab built for first-time investors — powered by verified NSE closing prices and historical Yahoo Finance data across **~3,247 NSE stocks** (Mainboard + SME).
+An educational Indian stock-market learning, research, and paper-trading lab built for first-time investors - powered by verified NSE closing prices and historical Yahoo Finance data across **~3,247 NSE stocks** (Mainboard + SME).
 
 **Quick Links:**
 - **Live Site:** https://jainarnav0811.github.io/SmartInvest-Capstone/
