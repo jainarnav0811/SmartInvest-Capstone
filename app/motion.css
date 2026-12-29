@@ -1,10 +1,15 @@
 /* Keep trade actions stationary. */
+.si-heatmap-frame{position:relative;overflow:hidden;border-radius:16px}
+.si-heatmap-frame[aria-busy=true]::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff09 0 15%,transparent 15% 16.66%)}
+.si-heatmap-frame[aria-busy=true] iframe{opacity:0}
 .motion-heart{display:inline-block;vertical-align:middle;margin-right:4px;overflow:visible;transition:color .2s}
 .motion-heart .liquid{transform-origin:center bottom;transform:scaleY(0)}
 [aria-pressed=true] .motion-heart{color:#fb70aa}
 [aria-pressed=true] .liquid{transform:scaleY(1)}
 @media(prefers-reduced-motion:no-preference){
  :root{--si-ease:cubic-bezier(.2,.82,.22,1)}
+ .si-heatmap-frame iframe{transition:opacity .18s ease-out}
+ .si-heatmap-frame[aria-busy=true]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent,#ffffff0e,transparent);animation:siBusy 1.15s linear infinite}
  .motion-heart .liquid{transition:transform .32s var(--si-ease)}
  :is(.si-stock-input,.si-rat-search,.si-wl-input[type=search],input[placeholder="Search symbol"],.tools input[type=search]){
    transform-origin:left center;scale:1 1;transition:scale .32s var(--si-ease),border-color .22s,box-shadow .22s}
@@ -27,8 +32,8 @@
  .motion-glide:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--pill);animation:siGlide .32s var(--si-ease) both}
  @keyframes siGlide{from{transform:translate(var(--dx),var(--dy)) scaleX(var(--ratio))}to{transform:none}}
  @media(hover:hover) and (pointer:fine){
- .si-res-ret,.wi-choices button,.si-cw-spill,.sectorCard,.wi-actions button,.si-res-actions button:not(.si-res-btn-primary):not([aria-pressed]),.wi-first button{transition:translate .18s var(--si-ease),rotate .18s var(--si-ease),background-color .18s,border-color .18s}
- :is(.si-res-ret,.wi-choices button,.si-cw-spill,.sectorCard,.wi-actions button,.si-res-actions button,.wi-first button)[style*="translate:"]{transition-property:background-color,border-color}
+ .si-res-ret,.wi-choices button,.si-cw-spill,.wi-actions button,.si-res-actions button:not(.si-res-btn-primary):not([aria-pressed]),.wi-first button{transition:translate .18s var(--si-ease),rotate .18s var(--si-ease),background-color .18s,border-color .18s}
+ :is(.si-res-ret,.wi-choices button,.si-cw-spill,.wi-actions button,.si-res-actions button,.wi-first button)[style*="translate:"]{transition-property:background-color,border-color}
  }
 }
 .wi-view + section:has(> .text-outline){margin-top:3.25rem}

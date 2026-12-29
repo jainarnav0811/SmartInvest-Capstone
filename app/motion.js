@@ -3,9 +3,9 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const pointer = matchMedia("(hover: hover) and (pointer: fine)");
   const groups = ".motion-tabs,.wi-switch,.si-phone-tabs,.si-wi-pills,.si-cw-rpills,nav:not(.segTrack)";
-  const toggles = ".si-res-chip,.si-indicator-toggle,.si-wl-result,.si-rat-opt,#si-theme-toggle,input[type=checkbox],.si-cw-dchip,.si-cw-gchip,#buy-side,#sell-side";
-  const tiles = ".si-res-ret,.wi-choices button,.si-cw-spill,.sectorCard";
-  const magnetic = ".wi-actions button,.si-res-actions button:not(.si-res-btn-primary):not([aria-pressed]),.wi-first button";
+  const toggles = ".si-res-chip,.si-indicator-toggle,.si-wl-result,.si-rat-opt,#si-theme-toggle,input[type=checkbox],.si-cw-dchip,.si-cw-gchip,#buy-side,#sell-side,#summary [data-move]";
+  const tiles = ".si-res-ret,.wi-choices button,.si-cw-spill";
+  const magnetic = ".wi-actions button,.si-res-actions button:not(.si-res-btn-primary):not([aria-pressed]),.wi-first button,#details #peers";
   const animations = new WeakMap();
 
   function animate(el, frames, duration) {
