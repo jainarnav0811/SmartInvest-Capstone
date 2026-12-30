@@ -14,6 +14,7 @@ on:
       - '.github/workflows/update.yml'
       - 'data/company-research/**'
       - 'scripts/check_research.cjs'
+      - 'scripts/check_catalogue.cjs'
       - 'scripts/nse_research.py'
       - 'scripts/build_html.py'
       - 'scripts/export_nse_site.py'
@@ -184,6 +185,7 @@ jobs:
           python -m pip install jsonschema
           python scripts/validate_company_profiles.py
           node scripts/check_research.cjs site/index.html site/heatmap.html site/previews/order-ticket.html
+          node scripts/check_catalogue.cjs
       - name: Publish company research data
         if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         run: |

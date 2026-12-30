@@ -896,7 +896,7 @@ function render(animate=false) {
   $("price-change").className=change>=0?"positive":"negative";
   $("price-change").textContent=scheduledDesk && state.closed ? "Simulation paused" :
     change?positiveMoney(change)+" since simulation start":anchored?"Starting at recorded close":"Opening sample quote";
-  if (anchored) setText("quote-source",(historicalDesk?"Replay close":"NSE close")+" · "+referenceDate+" · "+currency(referenceClose));
+  if (anchored) setText("quote-source",(historicalDesk?"Replay close":parameters.has("prior")?"Last available close":"NSE close")+" · "+referenceDate+" · "+currency(referenceClose));
   if (anchored && !(scheduledDesk && state.closed)) setText("price-change","Simulated quote · "+$("price-change").textContent);
   setText("bid",bid()==null?"—":currency(bid()));setText("ask",ask()==null?"—":currency(ask()));
   setText("available-cash",currency(state.cash-reservedCash()));

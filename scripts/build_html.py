@@ -137,4 +137,6 @@ t = t.replace("__HEATMAP_VERSION__", heatmap_version, 1)
 t = t.replace("/* INSERT_BACKTEST_LAB */", Path("app/backtest.js").read_text(encoding="utf-8-sig"), 1)
 t = t.replace("window.SI_PRICES=null;", data_script, 1)
 output.write_text(with_motion(t), encoding="utf-8")
-print(f"built: {len(order)} stocks x {len(dates)} sessions, {dates[0]} -> {dates[-1]}, {len(t)/1e6:.1f} MB")
+print(f"Embedded history: {len(order)} stocks x {len(dates)} sessions, {dates[0]} -> {dates[-1]}, {len(t)/1e6:.1f} MB")
+if args.all_nse:
+    print(f"Full site: {sum(not s.get('archived') and bool(s.get('available')) for s in catalogue.values()):,} active stocks with history, including on-demand files")

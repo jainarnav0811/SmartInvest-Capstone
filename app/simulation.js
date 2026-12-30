@@ -16,15 +16,28 @@ const PaperMarket = (() => {
   const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
 
   // Fit the shock distribution and recent volatility to each stock separately.
-  // Reject gaps and clip outsized moves so splits don't dominate the whole session.
+  // Count actual observations, not padded days. Scale a multi-session move
+  // by the square root of its gap before fitting daily volatility.
   function fit(bars = [], end = bars.length - 1) {
     const returns = [];
-    for (let i = Math.max(1, end - 119); i <= end; i++) {
-      if (bars[i - 1]?.actual === false || bars[i]?.actual === false) continue;
-      const a = bars[i - 1]?.c, b = bars[i]?.c;
-      if (a > 0 && b > 0) returns.push(clamp(Math.log(b / a), -.12, .12));
+    let next;
+    for (let i = Math.min(end,bars.length-1); i >= 0 && returns.length < 120; i--) {
+      const bar = bars[i];
+      if (!bar || bar.actual === false || bar.v === 0 || !(bar.c > 0)) continue;
+      if (next !== undefined) {
+        const move = Math.log(bars[next].c / bar.c) / Math.sqrt(next-i);
+        returns.push(clamp(move, -.12, .12));
+      }
+      next = i;
     }
-    if (returns.length < 15) return {sigma: .018, shocks: [], samples: returns.length};
+    returns.reverse();
+    // Shrink short histories towards the practice default. With just one
+    // recorded close there is no observed return to estimate volatility from.
+    if (returns.length < 15) {
+      const prior = (15-returns.length) * .018**2;
+      const sigma = Math.sqrt(returns.reduce((v,x)=>v+x*x,prior)/15);
+      return {sigma:clamp(sigma,.004,.065), shocks:[], samples:returns.length};
+    }
     const mean = returns.reduce((sum, x) => sum + x, 0) / returns.length;
     const centered = returns.map(x => x - mean);
     const variance = centered.reduce((sum, x) => sum + x*x, 0) / centered.length;
@@ -111,10 +124,11 @@ const PaperMarket = (() => {
       };
     }
     function mark(rows, account) {
-      if (account.tradeReplay || !rows.length) return rows;
+      if (account.tradeReplay || !rows.length || rows.every(row=>row.unpriced)) return rows;
       const session = clock();
       if (!session.open) return rows;
       return rows.map(row => {
+        if (row.unpriced) return row;
         const entry = get(row.s, Math.round(row.p*100), session.date);
         const bid = entry.bookBid ?? entry.path.bid;
         const cost = account.holdings[row.s].costPaise ?? Math.round(row.avg*row.qty*100);
