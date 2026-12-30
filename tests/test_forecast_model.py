@@ -69,6 +69,20 @@ class ForecastTests(unittest.TestCase):
           const latest=outlook(s,254);
           assert.equal(latest.cone.length,10);
           assert(Number.isFinite(latest.cone[9].mid));
+          // An eligible on-demand stock uses the identical trained kernel.
+          const other="EXTERNAL";
+          ke[other]=ke[s];
+          const history=bars.map(([o,h,l,c,v])=>({o,h,l,c,v,actual:true}));
+          const external=new Function("window","ke","de","on","Ee","siPanel","siProbability","_",
+            src.slice(src.indexOf("let siFeatures;"),src.indexOf("function SiScorecard("))+";return siOutlook")
+            (window,ke,de,()=>rule,String,siPanel,siProbability,{[other]:history});
+          assert.equal(external(other,254).model,model);
+          assert.equal(external(other,254).pBull,latest.pBull);
+          const previous=external(other,253).pBull;
+          history[254].c*=10;
+          assert.equal(external(other,253).pBull,previous);
+          history[200].actual=false;
+          assert.equal(external(other,254),rule);
           const resolved=record(s,254,model);
           assert.equal(resolved.rate,model.holdout[model.selected].accuracy);
           assert(label(resolved).includes("coverage"));
