@@ -55,6 +55,10 @@ python -m unittest discover -s tests -v
 # Build a local Nifty 50 preview (writes SmartInvest.html)
 python scripts/build_html.py
 
+# Build and verify the full catalogue using the restored .nse-cache
+python scripts/build_html.py --all-nse
+node scripts/check_catalogue.cjs
+
 # Audit cached NSE history (requires .nse-cache)
 python -u scripts/audit_nse_history.py
 ```

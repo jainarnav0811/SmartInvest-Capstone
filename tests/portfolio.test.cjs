@@ -23,7 +23,9 @@ test("volatility comes from recent bars only with a short-history fallback",()=>
   assert.equal(market.fit([],0).sigma,.018);
   assert.ok(Number.isFinite(market.fit(history(0)).sigma));
   bars[100].actual=false;
-  assert.equal(market.fit(bars).samples,118);
+  assert.equal(market.fit(bars).samples,120);
+  assert.equal(market.fit(bars,101).samples,100);
+  assert.ok(market.fit([{c:100},{c:110}]).sigma > market.fit([{c:100},{c:101}]).sigma);
 });
 
 test("fitted volatility affects realised moves under identical random draws",()=>{
