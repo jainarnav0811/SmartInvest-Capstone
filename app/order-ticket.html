@@ -7,7 +7,6 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>SmartInvest · Paper order ticket preview</title>
 <style>
-  @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap");
   :root{color-scheme:dark;--bg:#09060d;--panel:#130d1c;--line:#ffffff20;--ink:#faf6ff;--muted:#b6a9c4;--purple:#c4a1fe;--green:#36d8a1;--rose:#ff7495;--glow:linear-gradient(105deg,#8042ed,#d740dc)}
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% 5%,#210f38,transparent 46%),var(--bg);color:var(--ink);font:14px/1.55 Montserrat,"Segoe UI",system-ui,sans-serif}
@@ -121,9 +120,41 @@
   .embedded body{min-height:0;background:transparent}
   .embedded body::before,.embedded .top,.embedded main>header{display:none}
   .embedded main{padding:0;max-width:none;display:flow-root}
-  .embedded .layout{margin:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"ticket" "chart" "depth" "activity"}
+  .embedded .layout{margin:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "ticket" "activity" "depth"}
   .embedded .chart-panel{min-height:0}
   .chart-panel .price,.stats dd,.depth-table{font-variant-numeric:tabular-nums}
+
+@media(min-width:805px){
+ .embedded .layout{grid-template-columns:minmax(0,1.25fr) minmax(350px,1fr);grid-template-areas:"chart ticket" "depth activity"}
+ .embedded .chart-panel{align-self:stretch;display:flex;flex-direction:column}
+ .embedded .chart-frame{position:relative;flex:1;min-height:165px}
+ .embedded canvas{position:absolute;inset:0}
+ .embedded .panel{padding:20px}
+}
+.embedded .chart-panel{background:radial-gradient(ellipse at top right,#48226360,transparent 64%),linear-gradient(145deg,#1a1025,#100a18 66%)}
+#holding{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border:1px solid #bb99ff24;border-radius:14px;padding:11px 13px;background:#b887ff0d;margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+#holding[hidden]{display:none}
+@media(max-width:804px){
+ .embedded .chart-frame{height:140px}
+ .embedded .chart-panel .stats{gap:6px}
+ .embedded .chart-panel .stats dd{font-size:clamp(10px,3vw,14px)}
+ .embedded #holding{font-size:12px;gap:5px}
+ .embedded #basis{display:none}
+ .embedded .toolbar{gap:6px}
+ .embedded #session-action:disabled{display:none}
+}
+#mark,#unrealized{transition:color .24s ease}
+.steps{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;background:#ffffff0b;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.steps input{padding:0;text-align:center;border:0;background:none;min-height:41px;appearance:textfield;-moz-appearance:textfield}
+.steps input::-webkit-inner-spin-button{appearance:none}
+.steps button{border:0;color:#dec2ff;background:transparent;font-size:19px;transition:background .18s,transform .18s}
+.steps button:hover{background:#bc92ff22}
+.steps button:active{transform:scale(.86)}
+.steps:focus-within{border-color:#bb89ff}
+#session-label{font-variant-numeric:tabular-nums}
+#session-label:before{content:"";display:inline-block;margin-right:7px;width:6px;height:6px;border-radius:50%;background:currentColor}
+#price-change{font-size:12px;min-height:18px}
+@media(max-width:480px){.steps{grid-template-columns:24px minmax(0,1fr) 24px}.embedded .panel{padding:14px}.embedded .stats dd{font-size:12px}.field-grid{gap:8px}}
 </style>
 </head>
 <body>
@@ -150,6 +181,7 @@
         </div>
         <div class="quote" id="last-price">₹1,284.70</div>
         <p id="price-change" class="muted">Opening sample quote</p>
+        <div id="holding" hidden><span id="held"></span><span id="basis"></span><strong id="mark"></strong></div>
         <div class="chart-frame"><canvas id="chart" aria-label="Chart of sample stock prices; current prices appear above and below" role="img"></canvas></div>
         <dl class="stats">
           <div><dt>Bid</dt><dd id="bid"></dd></div>
@@ -177,7 +209,7 @@
             <select id="order-type"><option value="limit">Limit</option><option value="market">Market</option><option value="stop">Stop market</option></select>
           </label>
           <label class="field">Quantity
-            <input id="quantity" type="number" min="1" max="100000" step="1" inputmode="numeric" value="10" required>
+            <span class="steps"><button type="button" id="less" aria-label="Decrease quantity">−</button><input id="quantity" type="number" min="1" max="100000" step="1" inputmode="numeric" value="10" required><button type="button" id="more" aria-label="Increase quantity">+</button></span>
           </label>
           <label class="field" id="price-field"><span id="price-label">Limit price (₹)</span>
             <input id="order-price" type="number" min=".01" max="1000000" step=".01" inputmode="decimal" value="1280.00">
@@ -310,6 +342,10 @@ const state = {
   serial:0, orderNumber:0, closed:market?.open===false, activity:"orders", editing:null
 };
 const $ = id => document.getElementById(id);
+function setText(id,value){
+ const el=$(id);
+ if(el.textContent!==value)el.textContent=value;
+}
 const rupees = new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
 const currency = paise => rupees.format(paise/100);
 const positiveMoney = paise => (paise>0?"+":"")+currency(paise);
@@ -338,6 +374,11 @@ let depthCells=[];
 let depthSnapshot;
 let chartFrame;
 let previousQuote;
+let chartVisible=true;
+new IntersectionObserver(([entry])=>{
+ chartVisible=entry.isIntersecting;
+ if(!chartVisible)cancelAnimationFrame(chartFrame);else drawChart();
+}).observe($("chart"));
 const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 const shareCount=new Intl.NumberFormat("en-IN");
 
@@ -351,6 +392,13 @@ function syncAccount() {
 if (requiresAccount) {
   window.connectSmartInvestAccount=bridge=>{
     accountBridge=bridge;
+    const fonts=document.createElement('link');fonts.rel='stylesheet';fonts.href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap";document.head.append(fonts);
+    if(bridge.tape&&!state.closed){
+      const current=bridge.tape.read(symbol,referenceClose);
+      state.tick=state.serial=current.tick;
+      if(!current.playing)stopPlayback();
+      depthSnapshot=makeDepth();
+    }
     render();
   };
 }
@@ -400,9 +448,9 @@ function renderDepth() {
   }
   const total=levels=>shareCount.format(levels.reduce((sum,level)=>sum+level.quantity,0))+" shares · "+
     shareCount.format(levels.reduce((sum,level)=>sum+level.orders,0))+" orders";
-  $("depth-bid-total").textContent="Bid total "+total(visibleBids);
-  $("depth-ask-total").textContent="Ask total "+total(visibleAsks);
-  $("depth-spread").textContent="Spread "+(bid()==null||ask()==null?"—":currency(ask()-bid()));
+  setText("depth-bid-total","Bid total "+total(visibleBids));
+  setText("depth-ask-total","Ask total "+total(visibleAsks));
+  setText("depth-spread","Spread "+(bid()==null||ask()==null?"—":currency(ask()-bid())));
 }
 
 function selectDepth(levels) {
@@ -541,7 +589,7 @@ async function fill(order,execution) {
   }
   order.status="Filled";order.fill=price;order.paid=paid;
   order.note=reason||"";
-  $("activity-feedback").textContent=(order.side==="buy"?"Bought ":"Sold ")+order.qty+" paper shares at "+currency(price)+".";
+  setText("activity-feedback",(order.side==="buy"?"Bought ":"Sold ")+order.qty+" paper shares at "+currency(price)+".");
 }
 
 async function advancePrice() {
@@ -572,7 +620,7 @@ function endSession() {
       order.note="The practice session ended.";
     }
   }
-  $("activity-feedback").textContent=scheduledDesk ? "Market closed. Day orders expired." : "Session closed. Day orders expired.";
+  setText("activity-feedback",scheduledDesk ? "Market closed. Day orders expired." : "Session closed. Day orders expired.");
   render();
 }
 
@@ -598,7 +646,7 @@ function checkMarketClock() {
   state.session++;
   state.tick=0;
   depthSnapshot=makeDepth();
-  $("activity-feedback").textContent="Regular NSE session open. Quotes are simulated.";
+  setText("activity-feedback","Regular NSE session open. Quotes are simulated.");
   startPlayback();
   render();
 }
@@ -632,14 +680,14 @@ function updateTicket() {
   $("buy-side").setAttribute("aria-pressed",String(!sold));
   $("sell-side").setAttribute("aria-pressed",String(sold));
   $("price-field").hidden=order.type==="market";
-  $("price-label").textContent=order.type==="stop"?"Stop trigger (₹)":"Limit price (₹)";
+  setText("price-label",order.type==="stop"?"Stop trigger (₹)":"Limit price (₹)");
   $("protection").hidden=sold;
   $("replace-label").hidden=!sold||!hasProtection;
   $("exit-fields").hidden=!order.attach;
   $("exit-hint").hidden=!order.attach;
   $("clear-edit").hidden=!state.editing;
-  $("ticket-title").textContent=state.editing?"Edit order #"+state.editing.id:"Order ticket";
-  $("review").textContent=state.editing?"Review changes":"Review paper order";
+  setText("ticket-title",state.editing?"Edit order #"+state.editing.id:"Order ticket");
+  setText("review",state.editing?"Review changes":"Review paper order");
   $("review").disabled=state.closed || (requiresAccount && !accountBridge);
   $("order-hint").textContent={
     limit:"Waits for enough shares at your limit price or better.",
@@ -647,18 +695,23 @@ function updateTicket() {
     stop:"Waits for your trigger, then uses available book levels. The fill price can differ from the trigger."
   }[order.type];
   const amount=order.qty>0&&order.reference>0&&Number.isFinite(order.qty)?order.reference*order.qty:null;
-  $("estimate-value-label").textContent=order.type==="limit"?"Value at limit":"Estimated value";
-  $("fee-label").textContent=sold?"Sell fee · 3.12%":"Buy fee · 0.12%";
-  $("estimate-total-label").textContent=sold?"Estimated proceeds":"Estimated total";
-  $("order-value").textContent=amount===null?"—":currency(amount);
-  $("order-fee").textContent=amount===null?"—":currency(fee(order.side,amount));
-  $("order-total").textContent=amount===null?"—":currency(valueTotal(order.side,amount));
+  setText("estimate-value-label",order.type==="limit"?"Value at limit":"Estimated value");
+  setText("fee-label",sold?"Sell fee · 3.12%":"Buy fee · 0.12%");
+  setText("estimate-total-label",sold?"Estimated proceeds":"Estimated total");
+  setText("order-value",amount===null?"—":currency(amount));
+  setText("order-fee",amount===null?"—":currency(fee(order.side,amount)));
+  setText("order-total",amount===null?"—":currency(valueTotal(order.side,amount)));
 }
 
+for(const [id,step] of [["less",-1],["more",1]])$(id).onclick=()=>{
+  const input=$("quantity");
+  input.value=Math.min(100000,Math.max(1,Math.floor(Number(input.value))+step));
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+};
 function resetTicket(side) {
   state.editing=null;state.side=side;
   $("attach-exits").checked=false;$("replace-protection").checked=false;
-  $("form-error").textContent="";
+  setText("form-error","");
   updateTicket();
 }
 
@@ -666,7 +719,7 @@ function cancel(order) {
   if(order.status!=="Pending"||order.settling)return;
   order.status="Cancelled";order.note=order.type==="linked"?"Both exits cancelled.":"Order cancelled before filling.";
   if(state.editing===order)resetTicket(state.side);
-  $("activity-feedback").textContent="Order #"+order.id+" cancelled.";
+  setText("activity-feedback","Order #"+order.id+" cancelled.");
   render();
 }
 
@@ -677,7 +730,7 @@ function edit(order) {
   $("order-price").value=(order.price/100).toFixed(2);$("validity").value=order.validity;
   $("attach-exits").checked=order.attach;$("replace-protection").checked=false;
   if(order.attach){$("stop-price").value=(order.stop/100).toFixed(2);$("target-price").value=(order.target/100).toFixed(2)}
-  $("form-error").textContent="";
+  setText("form-error","");
   updateTicket();
   $("quantity").focus();
 }
@@ -782,7 +835,7 @@ function paintChart(progress, chart) {
   const min=lerp(previous.min,target.min),max=lerp(previous.max,target.max);
   const left=7,right=width-48,top=13,bottom=height-17;
   const widthSteps=state.tick>0?endIndex-1+progress:endIndex;
-  const x=i=>left+(right-left)*Math.min(i,widthSteps)/widthSteps;
+  const x=i=>left+(right-left)*(state.tick>51&&!state.closed?Math.min(i+1-progress,endIndex)/endIndex:Math.min(i,widthSteps)/Math.max(.001,widthSteps));
   const y=value=>bottom-(bottom-top)*(value-min)/(max-min);
   ctx.font="10px monospace";ctx.lineWidth=1;
   for(let index=0;index<4;index++) {
@@ -800,13 +853,22 @@ function paintChart(progress, chart) {
     chartShade=ctx.createLinearGradient(0,top,0,bottom);
     chartShade.addColorStop(0,"#b874ff4a");chartShade.addColorStop(1,"#b874ff06");
   }
-  ctx.beginPath();ctx.moveTo(left,bottom);
+  const beginLine=()=>{
+    if(state.tick>51&&!state.closed){
+      const oldTick=state.tick-64;
+      const old=oldTick<0?chartWarmup[oldTick+chartWarmup.length]+sessionOffset():priceAt(oldTick);
+      ctx.lineTo(left,y(lerp(old,values[0])));
+    }
+  };
+  ctx.beginPath();ctx.moveTo(left,bottom);beginLine();
   values.forEach((value,index)=>ctx.lineTo(x(index),y(index===endIndex?last:value)));
   ctx.lineTo(x(endIndex),bottom);ctx.closePath();
   ctx.fillStyle=chartShade;ctx.fill();
   ctx.beginPath();
-  values.forEach((value,index)=>index?ctx.lineTo(x(index),y(index===endIndex?last:value)):ctx.moveTo(x(index),y(value)));
+  beginLine();
+  values.forEach((value,index)=>ctx.lineTo(x(index),y(index===endIndex?last:value)));
   ctx.strokeStyle="#cf92ff";ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(x(endIndex),y(last),9,0,Math.PI*2);ctx.fillStyle="#d592ff30";ctx.fill();
   ctx.beginPath();ctx.arc(x(endIndex),y(last),4,0,Math.PI*2);ctx.fillStyle="#e5b8ff";ctx.fill();
 }
 
@@ -826,13 +888,14 @@ function drawChart(animate=false) {
   const padding=Math.max(1,Math.round(prices[0]*40/samplePrices[0]));
   const bounds=(min,max)=>({min:Math.max(0,Math.min(min,guide??min)-padding),max:Math.max(max,guide??max)+padding});
   const earlier=values.slice(0,-1);
+  if(state.tick>51 && !state.closed)earlier.unshift(startTick>0?priceAt(startTick-1):chartWarmup[startTick-1+chartWarmup.length]+sessionOffset());
   const chart={canvas,width,height,density:Math.min(window.devicePixelRatio||1,2),values,guide,
     previous:bounds(Math.min(...earlier),Math.max(...earlier)),target:bounds(dataMin,dataMax)};
   if(!animate||reduceMotion.matches||state.tick===0||document.hidden){paintChart(1,chart);return}
   const start=performance.now();
   function frame(now) {
-    const elapsed=Math.min(1,(now-start)/720);
-    const progress=1-Math.pow(1-elapsed,3);
+    const elapsed=Math.max(0,Math.min(1,(now-start)/930));
+    const progress=elapsed*elapsed*(3-2*elapsed);
     paintChart(progress,chart);
     if(elapsed<1)chartFrame=requestAnimationFrame(frame);
   }
@@ -841,8 +904,16 @@ function drawChart(animate=false) {
 
 function render(animate=false) {
   syncAccount();
+  if(accountBridge?.tape&&!state.closed)accountBridge.tape.publish(symbol,referenceClose,state.tick,!!playback,bid()??quote());
   const price=$("last-price");
   const currentQuote=quote();
+  $("holding").hidden=!state.shares;
+  if(state.shares){
+    const gain=(bid()??quote())*state.shares-state.cost;
+    setText("held",state.shares+" held · Avg "+currency(state.cost/state.shares));
+    setText("basis",bid()?"Bid "+currency(bid()):"Close "+currency(quote())); $("mark").className=gain>=0?"positive":"negative";
+    setText("mark","Unrealised "+positiveMoney(gain));
+  }
   price.textContent=currency(currentQuote);
   if(animate&&!reduceMotion.matches&&!document.hidden&&previousQuote!==undefined&&previousQuote!==currentQuote) {
     price.getAnimations().forEach(animation=>animation.cancel());
@@ -854,29 +925,29 @@ function render(animate=false) {
   $("price-change").className=change>=0?"positive":"negative";
   $("price-change").textContent=scheduledDesk && state.closed ? "Simulation paused" :
     change?positiveMoney(change)+" since simulation start":anchored?"Starting at recorded close":"Opening sample quote";
-  if (anchored) $("quote-source").textContent=(historicalDesk?"Replay close":"NSE close")+" · "+referenceDate+" · "+currency(referenceClose);
-  if (anchored && !(scheduledDesk && state.closed)) $("price-change").textContent="Simulated quote · "+$("price-change").textContent;
-  $("bid").textContent=bid()==null?"—":currency(bid());$("ask").textContent=ask()==null?"—":currency(ask());
-  $("available-cash").textContent=currency(state.cash-reservedCash());
+  if (anchored) setText("quote-source",(historicalDesk?"Replay close":"NSE close")+" · "+referenceDate+" · "+currency(referenceClose));
+  if (anchored && !(scheduledDesk && state.closed)) setText("price-change","Simulated quote · "+$("price-change").textContent);
+  setText("bid",bid()==null?"—":currency(bid()));setText("ask",ask()==null?"—":currency(ask()));
+  setText("available-cash",currency(state.cash-reservedCash()));
   $("session-label").textContent=scheduledDesk && state.closed ? "Market closed" :
     "Session "+state.session+" · "+(state.closed?"Closed":playback?"Playing":"Paused");
-  $("play-prices").textContent=playback?"Pause prices":"Play prices";
+  setText("play-prices",playback?"Pause prices":"Play prices");
   $("play-prices").disabled=$("next-price").disabled=state.closed;
   $("session-action").disabled=scheduledDesk;
-  $("session-action").textContent=scheduledDesk ? "NSE market hours" : state.closed?"Start next session":"End session";
-  updateTicket();renderActivity();renderDepth();drawChart(animate);
+  setText("session-action",scheduledDesk ? "NSE market hours" : state.closed?"Start next session":"End session");
+  updateTicket();renderActivity();renderDepth();if(chartVisible)drawChart(animate);
 }
 
 $("buy-side").addEventListener("click",()=>resetTicket("buy"));
 $("sell-side").addEventListener("click",()=>resetTicket("sell"));
 $("clear-edit").addEventListener("click",()=>resetTicket(state.side));
-$("order-form").addEventListener("input",()=>{$("form-error").textContent="";updateTicket();drawChart()});
+$("order-form").addEventListener("input",()=>{setText("form-error","");updateTicket();drawChart()});
 $("order-form").addEventListener("submit",event=>{
   event.preventDefault();
   const order=draft(), error=check(order,state.editing);
-  if(error){$("form-error").textContent=error;return}
+  if(error){setText("form-error",error);return}
   reviewDraft={order,original:state.editing};
-  $("review-title").textContent=(state.editing?"Replace ":"")+(order.side==="buy"?"Buy":"Sell")+" "+symbol;
+  setText("review-title",(state.editing?"Replace ":"")+(order.side==="buy"?"Buy":"Sell")+" "+symbol);
   $("review-details").textContent=describe(order)+" · "+(order.validity==="DAY"?"Day":"Until cancelled")+
     ". The order enters the queue after you confirm.";
   const value=order.reference*order.qty;
@@ -885,19 +956,19 @@ $("order-form").addEventListener("submit",event=>{
   $("review-protection").textContent=order.attach?
     "Linked exits after fill · Stop "+currency(order.stop)+" · Target "+currency(order.target):
     order.replace?"This will cancel your pending linked exits.":"";
-  $("review-error").textContent="";
-  $("place-order").textContent=state.editing?"Replace paper order":"Place paper order";
+  setText("review-error","");
+  setText("place-order",state.editing?"Replace paper order":"Place paper order");
   $("review-dialog").showModal();
 });
 $("back-to-order").addEventListener("click",()=>$("review-dialog").close());
 $("place-order").addEventListener("click",()=>{
   const {order,original}=reviewDraft;
   if(original&&(original.status!=="Pending"||original.settling)) {
-    $("review-error").textContent="This order changed while you were reviewing it. Close the review and check Orders.";return;
+    setText("review-error","This order changed while you were reviewing it. Close the review and check Orders.");return;
   }
   if (order.type==="market") order.reference=order.side==="buy"?ask():bid();
   const error=check(order,original);
-  if(error){$("review-error").textContent=error;return}
+  if(error){setText("review-error",error);return}
   if(order.replace)for(const linked of activeProtection()) {
     linked.status="Cancelled";linked.note="Linked exits replaced by a manual sell order.";
   }
@@ -907,7 +978,7 @@ $("place-order").addEventListener("click",()=>{
     reserve:order.side==="buy"?valueTotal("buy",order.reference*order.qty):0});
   $("review-dialog").close();
   resetTicket(order.side);state.activity="orders";
-  $("activity-feedback").textContent="Order #"+id+" is pending.";
+  setText("activity-feedback","Order #"+id+" is pending.");
   if (!original && window.parent !== window) window.parent.postMessage("smartinvest:paper_order_placed",location.origin);
   render();
 });
@@ -939,10 +1010,10 @@ $("show-position").addEventListener("click",()=>{state.activity="position";rende
 $("depth-five").addEventListener("click",()=>selectDepth(5));
 $("depth-twenty").addEventListener("click",()=>selectDepth(20));
 if(anchored) {
-  $("stock-title").textContent=symbol;
-  $("company-name").textContent=parameters.get("name")||symbol;
+  setText("stock-title",symbol);
+  setText("company-name",parameters.get("name")||symbol);
   $("company-name").hidden=false;
-  $("quote-source").textContent=(historicalDesk?"Historical simulation · Replay close ":"Simulated market · Close ") + referenceDate;
+  setText("quote-source",(historicalDesk?"Historical simulation · Replay close ":"Simulated market · Close ") + referenceDate);
   $("chart").setAttribute("aria-label","Simulated price chart for "+symbol+" starting from its recorded close");
   $("order-price").value=(referenceClose/100).toFixed(2);
   $("stop-price").value=(Math.max(1,Math.min(referenceClose-1,Math.round(referenceClose*.99)))/100).toFixed(2);
