@@ -27,8 +27,12 @@ const code = html.slice(html.indexOf("function companyFacts("), html.indexOf("fu
 const answer = vm.runInNewContext(code + "\nprofileAnswer", {Ec:/should I buy/i});
 const coverage = data("coverage");
 const universe = JSON.parse(read("data/universe.json"));
-assert.deepEqual(Object.keys(coverage).sort(),Object.keys(universe).sort());
-assert.equal(new Set(Object.values(coverage).map(x=>x.isin)).size,50);
+// Keep the original profiles mandatory, but allow verified additions from
+// either NSE board without changing the embedded quote or training universe.
+for(const sym of Object.keys(universe))assert(Object.hasOwn(coverage,sym),sym);
+const profiles=fs.readdirSync(root+"profiles").filter(n=>n.endsWith(".json")).map(n=>n.slice(0,-5));
+assert.deepEqual(Object.keys(coverage).sort(),profiles.sort());
+assert.equal(new Set(Object.values(coverage).map(x=>x.isin)).size,profiles.length);
 for(const [sym,entry] of Object.entries(coverage)) {
   const p = data("profiles/"+sym);
   assert.equal(p.symbol,sym);
