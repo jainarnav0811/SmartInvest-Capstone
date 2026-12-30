@@ -292,6 +292,7 @@
     <button type="button" id="place-order" class="btn primary">Place paper order</button>
   </div>
 </dialog>
+<script src="./simulation.js"></script>
 <script>
 const parameters = new URLSearchParams(location.search);
 let referenceClose = Math.round(Number(parameters.get("close"))*100);
@@ -301,39 +302,14 @@ const symbol = anchored ? parameters.get("symbol") : "COBALT";
 const historicalDesk = anchored && parameters.get("mode")==="historical";
 const scheduledDesk = anchored && parameters.get("embed")==="1" && !historicalDesk;
 const requiresAccount = window.parent!==window && parameters.get("account")==="1";
-const nseClock = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",
-  month:"2-digit",day:"2-digit",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-// NSE capital-market holiday circular 71775. Special sessions require their own hours.
-const marketHolidays = new Set(["2026-01-26","2026-03-03","2026-03-26","2026-03-31",
-  "2026-04-03","2026-04-14","2026-05-01","2026-05-28","2026-06-26","2026-09-14",
-  "2026-10-02","2026-10-20","2026-11-10","2026-11-24","2026-12-25"]);
-function regularMarket(now = new Date()) {
-  const parts = Object.fromEntries(nseClock.formatToParts(now).map(({type,value})=>[type,value]));
-  const date = parts.year+"-"+parts.month+"-"+parts.day;
-  const minute = Number(parts.hour)*60+Number(parts.minute);
-  return {date,open:parts.weekday!=="Sat" && parts.weekday!=="Sun" && !marketHolidays.has(date) &&
-    minute>=9*60+15 && minute<15*60+30};
-}
-const samplePrices = [128470,128420,128290,128100,128015,127970,127870,127420,127100,127010,126965,127410,
-  127930,128210,128740,129040,129310,129480,129540,129680,129280,128840,128460,128550,128720];
-const sampleWarmup = [128920,128780,128865,128635,128800,128620,128495,128600,128418,128504,128579,128463];
-const seed = Array.from(symbol).reduce((hash,letter)=>Math.imul(hash,31)+letter.charCodeAt(0)|0,0);
-const scaleQuote = (sample,index) => {
-  if(!anchored) return sample;
-  const variation = index===0 ? 0 : ((Math.imul(seed ^ index,0x45d9f3b)>>>0)%31-15)/10000;
-  return Math.max(1,Math.round(referenceClose*(sample/samplePrices[0]+variation)));
-};
-let prices,chartWarmup,depthStep;
-function buildPricePath() {
-  prices = samplePrices.map(scaleQuote);
-  // Keep low-priced stocks moving when consecutive samples round to the same paise.
-  for (let index=1;index<prices.length;index++) {
-    const previous=prices[index-1];
-    if (prices[index]!==previous) continue;
-    prices[index]=samplePrices[index]<samplePrices[index-1] && previous>1 ? previous-1 : previous+1;
-  }
-  chartWarmup = sampleWarmup.map((value,index)=>scaleQuote(value,index-sampleWarmup.length));
-  depthStep = Math.max(1,Math.round(prices[0]*5/samplePrices[0]));
+const {regularMarket} = PaperMarket;
+let path, depthStep, chartWarmup, connection;
+function buildPricePath(bridge) {
+  connection?.release?.();
+  connection = bridge?.connectPrice(anchored ? referenceClose : 128470);
+  path = connection?.path ?? PaperMarket.createPath(anchored ? referenceClose : 128470);
+  depthStep = path.step;
+  chartWarmup = Array.from({length:12},(_,i)=>path.priceAt(i-12));
 }
 buildPricePath();
 let market = scheduledDesk ? regularMarket() : null;
@@ -349,12 +325,7 @@ function setText(id,value){
 const rupees = new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
 const currency = paise => rupees.format(paise/100);
 const positiveMoney = paise => (paise>0?"+":"")+currency(paise);
-const sessionOffset = () => (state.session-1)%3*(anchored?0:260);
-function priceAt(tick) {
-  const turn = prices.length-1;
-  const step = tick%(turn*2);
-  return prices[step<=turn?step:turn*2-step]+sessionOffset();
-}
+const priceAt = tick => path.priceAt(tick);
 const quote = () => scheduledDesk && state.closed ? referenceClose : priceAt(state.tick);
 const bid = () => depthSnapshot?.bid.find(level=>level.quantity>0)?.price;
 const ask = () => depthSnapshot?.ask.find(level=>level.quantity>0)?.price;
@@ -393,12 +364,10 @@ if (requiresAccount) {
   window.connectSmartInvestAccount=bridge=>{
     accountBridge=bridge;
     const fonts=document.createElement('link');fonts.rel='stylesheet';fonts.href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap";document.head.append(fonts);
-    if(bridge.tape&&!state.closed){
-      const current=bridge.tape.read(symbol,referenceClose);
-      state.tick=state.serial=current.tick;
-      if(!current.playing)stopPlayback();
-      depthSnapshot=makeDepth();
-    }
+    buildPricePath(bridge);
+    state.tick=state.serial=path.tick;
+    if(!connection.playing)stopPlayback();
+    depthSnapshot=makeDepth();
     render();
   };
 }
@@ -406,7 +375,7 @@ if (requiresAccount) {
 function makeDepth() {
   return Object.fromEntries(["bid","ask"].map((side,offset)=>[side,Array.from({length:20},(_,index)=>{
     if (scheduledDesk && state.closed) return {price:null,quantity:0,orders:0};
-    let seed=Math.imul(state.serial+3,73856093)^Math.imul(index+1,19349663)^Math.imul(offset+2,83492791);
+    let seed=path.bookSeed^Math.imul(state.serial+3,73856093)^Math.imul(index+1,19349663)^Math.imul(offset+2,83492791);
     seed=Math.imul(seed^(seed>>>16),0x45d9f3b);
     const size=(seed>>>0)%800+170+index*28;
     const orders=2+((seed>>>10)%16)+Math.floor(index/3);
@@ -594,7 +563,7 @@ async function fill(order,execution) {
 
 async function advancePrice() {
   if (advancing || state.closed || (scheduledDesk && !regularMarket().open)) return;
-  state.tick++;state.serial++;
+  path.advance();state.tick=path.tick;state.serial++;
   depthSnapshot=makeDepth();
   advancing=true;
   try {
@@ -644,6 +613,7 @@ function checkMarketClock() {
   if (!market.open) return;
   state.closed=false;
   state.session++;
+  buildPricePath(accountBridge);
   state.tick=0;
   depthSnapshot=makeDepth();
   setText("activity-feedback","Regular NSE session open. Quotes are simulated.");
@@ -668,6 +638,7 @@ function refreshClose() {
       referenceDate=date;
       referenceClose=paise;
       buildPricePath();
+      state.tick=0;
       depthSnapshot=makeDepth();
       render();
     }).catch(()=>{}).finally(()=>{pendingClose=null});
@@ -856,7 +827,7 @@ function paintChart(progress, chart) {
   const beginLine=()=>{
     if(state.tick>51&&!state.closed){
       const oldTick=state.tick-64;
-      const old=oldTick<0?chartWarmup[oldTick+chartWarmup.length]+sessionOffset():priceAt(oldTick);
+      const old=oldTick<0?chartWarmup[oldTick+chartWarmup.length]:priceAt(oldTick);
       ctx.lineTo(left,y(lerp(old,values[0])));
     }
   };
@@ -880,15 +851,15 @@ function drawChart(animate=false) {
   const values=scheduledDesk && state.closed ? [referenceClose,referenceClose] :
     Array.from({length:state.tick-startTick+1},(_,offset)=>{
     const tick=startTick+offset;
-    return tick<0?chartWarmup[tick+chartWarmup.length]+sessionOffset():priceAt(tick);
+    return tick<0?chartWarmup[tick+chartWarmup.length]:priceAt(tick);
   });
   const dataMin=Math.min(...values),dataMax=Math.max(...values),spread=dataMax-dataMin;
   const order=draft();
   const guide=order.type==="limit"&&order.price>=dataMin-spread*1.5&&order.price<=dataMax+spread*1.5?order.price:null;
-  const padding=Math.max(1,Math.round(prices[0]*40/samplePrices[0]));
+  const padding=Math.max(1,Math.round(path.close*40/128470));
   const bounds=(min,max)=>({min:Math.max(0,Math.min(min,guide??min)-padding),max:Math.max(max,guide??max)+padding});
   const earlier=values.slice(0,-1);
-  if(state.tick>51 && !state.closed)earlier.unshift(startTick>0?priceAt(startTick-1):chartWarmup[startTick-1+chartWarmup.length]+sessionOffset());
+  if(state.tick>51 && !state.closed)earlier.unshift(startTick>0?priceAt(startTick-1):chartWarmup[startTick-1+chartWarmup.length]);
   const chart={canvas,width,height,density:Math.min(window.devicePixelRatio||1,2),values,guide,
     previous:bounds(Math.min(...earlier),Math.max(...earlier)),target:bounds(dataMin,dataMax)};
   if(!animate||reduceMotion.matches||state.tick===0||document.hidden){paintChart(1,chart);return}
@@ -904,7 +875,7 @@ function drawChart(animate=false) {
 
 function render(animate=false) {
   syncAccount();
-  if(accountBridge?.tape&&!state.closed)accountBridge.tape.publish(symbol,referenceClose,state.tick,!!playback,bid()??quote());
+  if(!state.closed)connection?.publish?.(!!playback,bid()??quote());
   const price=$("last-price");
   const currentQuote=quote();
   $("holding").hidden=!state.shares;
@@ -921,7 +892,7 @@ function render(animate=false) {
       {color:"#faf6ff",textShadow:"none"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"});
   }
   previousQuote=currentQuote;
-  const change=quote()-(prices[0]+sessionOffset());
+  const change=quote()-path.close;
   $("price-change").className=change>=0?"positive":"negative";
   $("price-change").textContent=scheduledDesk && state.closed ? "Simulation paused" :
     change?positiveMoney(change)+" since simulation start":anchored?"Starting at recorded close":"Opening sample quote";
@@ -990,7 +961,7 @@ $("play-prices").addEventListener("click",()=>{
 $("session-action").addEventListener("click",async ()=>{
   if(scheduledDesk||advancing)return;
   if(!state.closed){endSession();return}
-  state.closed=false;state.session++;state.tick=0;state.serial++;
+  state.closed=false;state.session++;buildPricePath(accountBridge);state.tick=0;state.serial++;
   depthSnapshot=makeDepth();
   advancing=true;
   try {
