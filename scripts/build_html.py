@@ -99,6 +99,8 @@ if raw_auth := os.environ.get("SMARTINVEST_GOOGLE_AUTH", "").strip():
 data_script = "window.SI_PRICES=" + dump(P) + ";window.SI_UNIVERSE=" + dump(U) + ";window.SI_META=" + dump(meta) + ";"
 motion_css = Path("app/motion.css").read_text(encoding="utf-8")
 motion_js = Path("app/motion.js").read_text(encoding="utf-8")
+simulation = Path("app/simulation.js").read_text(encoding="utf-8")
+t = t.replace("/* INSERT_PAPER_MARKET */", simulation, 1)
 
 
 def with_motion(html):
@@ -120,7 +122,10 @@ if args.all_nse:
     order_desk = Path("app/order-ticket.html")
     published_order_desk = output.parent / "previews" / "order-ticket.html"
     published_order_desk.parent.mkdir(parents=True, exist_ok=True)
-    published_order_desk.write_text(with_motion(order_desk.read_text(encoding="utf-8")), encoding="utf-8")
+    desk_html = order_desk.read_text(encoding="utf-8").replace(
+        '<script src="./simulation.js"></script>', f"<script>{simulation}</script>", 1
+    )
+    published_order_desk.write_text(with_motion(desk_html), encoding="utf-8")
     heatmap = Path("app/heatmap.html").read_text(encoding="utf-8")
     snapshot = json.loads((output.parent / "heatmap.json").read_text(encoding="ascii"))
     # Same trading session, different UI or revised close: invalidate only the changed frame.
