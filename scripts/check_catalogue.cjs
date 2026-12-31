@@ -14,7 +14,9 @@ const meta = data("SI_META");
 const universe = data("SI_UNIVERSE");
 const lab = new Function(read("app/backtest.js")+"\nreturn BacktestLab;")();
 const active = Object.keys(catalogue).filter(s=>!catalogue[s].archived);
-assert(active.length>1000);
+const available = active.filter(s=>catalogue[s].available);
+const pending = active.filter(s=>!catalogue[s].available);
+assert(active.length>1000 && available.length>1000);
 const heatmap = JSON.parse(read("site/heatmap.json"));
 assert.deepEqual(heatmap.stocks.map(row=>row[0]).sort(),[...active].sort());
 function section(start,end) {
@@ -49,12 +51,20 @@ async function run(){
   const latest=JSON.parse(read("site/latest-close.json"));
   const ticker=api.marketTicker({date:latest.date,stocks:Object.fromEntries(
     Object.entries(latest.stocks).map(([s,row])=>[s,[...row,true]]))});
-  assert.deepEqual(ticker.items.map(q=>q.s).sort(),[...active].sort());
+  assert.deepEqual(ticker.items.map(q=>q.s).sort(),[...available].sort());
+  const tickerSet = new Set(ticker.items.map(q=>q.s));
+  for (const s of pending) {
+    assert(!Object.hasOwn(latest.stocks,s),s+" without history must not appear in latest-close.json");
+    assert(!tickerSet.has(s),s+" without history must not appear in ticker");
+  }
+  if (pending.length) {
+    console.log("Upcoming / awaiting first close ("+pending.length+"):",pending.slice(0,25).join(", "));
+  }
   let prior=0,short=0,defaultOnly=0;
   let trained=0,indicators=0,backtests=0,research=0;
-  assert.equal(api.findNseStocks("").length,active.length);
+  assert.equal(api.findNseStocks("").length,available.length);
   const strategies=Object.entries(lab.defaults);
-  for(const s of active){
+  for(const s of available){
     assert.equal(api.findNseStocks(s.toLowerCase())[0],s,s);
     if(prices.s[s]){
       api.Y[s]=universe[s];
@@ -117,7 +127,7 @@ async function run(){
     desk.release();
     delete api._[s];delete api.ke[s];delete api.Y[s];
   }
-  console.log("Checked",active.length,"stocks including",prior,"earlier closes,",short,"short histories and",defaultOnly,"without measured returns.");
+  console.log("Checked",available.length,"available stocks of",active.length,"active listings including",active.length-available.length,"without history yet,",prior,"earlier closes,",short,"short histories and",defaultOnly,"without measured returns.");
   console.log({research,backtests,strategies:strategies.length,trained,indicators});
 }
 run().catch(error=>{console.error(error);process.exitCode=1});

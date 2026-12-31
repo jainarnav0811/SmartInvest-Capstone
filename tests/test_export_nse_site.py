@@ -148,6 +148,72 @@ class NSEHistoryExportHygieneTest(unittest.TestCase):
             self.assertIn("removed 2 bars across 2 symbols", output.getvalue())
             self.assertIn("2020-01-02 (2)", output.getvalue())
 
+    def test_upcoming_listing_without_bars_is_admitted_safely(self):
+        import reconcile_listings
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cache = root / ".nse-cache"
+            history = cache / "history"
+            history.mkdir(parents=True)
+            site = root / "site"
+            final_date = "2026-12-31"
+            symbols = [f"ACT{index:04}" for index in range(55)]
+            catalogue = {
+                symbol: {"name": symbol, "listed": "2020-01-01", "board": "Mainboard"}
+                for symbol in symbols
+            }
+            catalogue.update({
+                f"EMPTY{index:04}": {"name": "Empty", "listed": "2020-01-01", "board": "Mainboard"}
+                for index in range(950)
+            })
+            catalogue["NEWIPO"] = {
+                "name": "New IPO Limited",
+                "listed": "2027-01-01",
+                "board": "Mainboard",
+            }
+            (cache / "catalogue.json").write_text(json.dumps(catalogue), encoding="utf-8")
+
+            original_prices = {
+                symbol: [{"date": "2026-12-30", "o": 100, "h": 101, "l": 99, "c": 100, "v": 100}]
+                for symbol in symbols
+            }
+            final = {
+                "date": final_date,
+                "bars": {symbol: [101, 102, 100, 101, 200] for symbol in symbols},
+            }
+
+            with (
+                patch.object(export_nse_site, "CACHE", cache),
+                patch.object(export_nse_site, "HISTORY", history),
+                patch.object(sync_all_nse, "HISTORY", history),
+                redirect_stdout(StringIO()),
+            ):
+                exported = export_nse_site.export_history(site, original_prices, {}, final)
+
+            self.assertIn("NEWIPO", exported)
+            self.assertFalse(exported["NEWIPO"].get("available"))
+            self.assertFalse((site / "history" / "NEWIPO.json").exists())
+
+            latest = json.loads((site / "latest-close.json").read_text(encoding="utf-8"))
+            self.assertNotIn("NEWIPO", latest["stocks"])
+            heatmap = json.loads((site / "heatmap.json").read_text(encoding="utf-8"))
+            heat_map = {row[0]: row for row in heatmap["stocks"]}
+            self.assertIn("NEWIPO", heat_map)
+            self.assertIsNone(heat_map["NEWIPO"][3])
+
+            api_rows = [
+                [symbol, symbol, "Mainboard", 101, 100, 200, final_date]
+                for symbol in symbols
+            ]
+            reconcile_listings.check(
+                final,
+                catalogue,
+                latest,
+                heatmap,
+                {"date": final_date, "stocks": api_rows},
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

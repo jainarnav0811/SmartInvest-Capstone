@@ -491,7 +491,7 @@ function details(r,event){
  dialog.innerHTML='<div class="spread"><h2 id="symbol">'+safe(r.s)+'</h2><div class="flex">'+
  '<button class="icon" id="saveStock" hidden><svg class="motion-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C10 19 2 14 2 8C2 2 9 1 12 6C15 1 22 2 22 8C22 14 14 19 12 21Z" fill="none"/><path class="liquid" fill="currentColor" d="M12 21C10 19 2 14 2 8C2 2 9 1 12 6C15 1 22 2 22 8C22 14 14 19 12 21Z"/></svg></button>'+
  '<button class="icon" aria-label="Close" id="dismiss">✕</button></div></div><p>'+safe(r.n)+'</p><div class="spread"><div class="price">'+money(r.c)+'</div><h2 class="'+dir(r.d)+'">'+fmt(r.d)+'</h2></div>'+
- peers(r)+[['Last close',date(r.t)],['Previous · '+date(data.previous),money(r.p)],['Volume',num(r.v)],['Sector',safe(r.g)]].map(([label,v])=>'<div class="row"><span>'+label+'</span><b>'+v+'</b></div>').join('')+
+ peers(r)+[['Last close',r.c==null?'Awaiting first close':date(r.t)],['Previous · '+date(data.previous),money(r.p)],['Volume',num(r.v)],['Sector',safe(r.g)]].map(([label,v])=>'<div class="row"><span>'+label+'</span><b>'+v+'</b></div>').join('')+
  '<div class="actions"><button class="link" id="peers">Explore this sector →</button><button hidden id="research">Research</button></div>'+
  '<p hidden role="alert" id="researchError">History unavailable. Try again.</p>';
  el('dismiss').onclick=()=>dialog.close();dialog.onclick=e=>{const box=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientY<box.top||e.clientY>box.bottom||e.clientX<box.left||e.clientX>box.right))dialog.close()};
