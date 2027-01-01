@@ -2,7 +2,7 @@ name: Sync RBI headlines
 
 on:
   schedule:
-    - cron: "3,13,23,33,43,53 * * * *"
+    - cron: "3 */2 * * 1-5" # Every 2 hours on weekdays
   workflow_dispatch:
   push:
     branches: [main]

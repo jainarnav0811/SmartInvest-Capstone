@@ -2,8 +2,9 @@ name: Publish NSE close API
 
 on:
   schedule:
-    - cron: '*/10 11-23 * * 1-5' # 4:30 p.m. IST, then every 10 minutes overnight
-    - cron: '*/10 0-3 * * 2-6' # Continue until 9:20 a.m. IST the next day
+    - cron: '*/10 11-14 * * 1-5' # 4:30 p.m. to 8:20 p.m. IST on weekdays
+    - cron: '0 15 * * 1-5'       # 8:30 p.m. IST final evening retry
+    - cron: '30 2 * * 2-6'       # 8:00 a.m. IST next-morning backup check
   workflow_dispatch: {} # Independent scheduler trigger (cron-job.org)
   workflow_call:
   push:
@@ -61,6 +62,23 @@ jobs:
             git_net fetch --no-tags --depth=1 origin "$branch"
             git show "$previous:nse-close.json" > "$dest/nse-close.json"
             git show "$previous:final-session.json" > "$dest/final-session.json"
+            # Stop for the day once today's expected NSE close is already saved.
+            if [[ "${{ github.event_name }}" == "schedule" || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+              already="$(python - "$dest/nse-close.json" <<'PY'
+          import json, sys
+          from datetime import datetime
+          sys.path.insert(0, "scripts")
+          from nse_final import EXCHANGE_TIME, latest_expected_session
+          expected = latest_expected_session(datetime.now(EXCHANGE_TIME)).isoformat()
+          saved = json.load(open(sys.argv[1], encoding="utf-8")).get("date", "")
+          print("yes" if saved >= expected else "no")
+          PY
+              )"
+              if [[ "$already" == "yes" ]]; then
+                echo "Today's expected NSE close is already published; stopping further work for today."
+                exit 0
+              fi
+            fi
             mkdir -p .nse-cache
             for file in mainboard.csv sme.csv; do
               if git cat-file -e "$previous:$file" 2>/dev/null; then
