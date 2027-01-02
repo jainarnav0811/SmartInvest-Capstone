@@ -7,7 +7,7 @@ on:
     - cron: '30 15 * * 1-5' # 9:00 p.m. IST weekday backup
   workflow_dispatch: {}
   workflow_run:
-    workflows: ["Sync expanded NSE data", "Publish NSE close API"]
+    workflows: ["Sync expanded NSE data"]
     types: [completed]
     branches: [main]
   push:
