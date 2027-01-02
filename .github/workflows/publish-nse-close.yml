@@ -17,6 +17,7 @@ on:
       - 'scripts/verify_nse_publish.py'
 
 permissions:
+  actions: write
   contents: write
   issues: write
 
@@ -40,6 +41,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Publish only a newly confirmed NSE close
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -108,6 +111,7 @@ jobs:
           commit=$(git commit-tree "$tree" "${parents[@]}" -m "Publish verified NSE close")
           for attempt in 1 2 3; do
             if timeout 30 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 push origin "$commit:$branch"; then
+              gh workflow run update.yml --ref main || echo "::warning::Could not trigger update.yml; scheduled backup will publish it."
               exit 0
             fi
             head="$(git_net ls-remote origin "$branch" | cut -f1 || echo "$previous")"
